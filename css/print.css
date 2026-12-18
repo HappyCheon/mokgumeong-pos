@@ -1,0 +1,9 @@
+/* 인쇄 (58mm 영수증 · 마감표) */
+/* ---------- print (58mm receipt / closing) ---------- */
+@media print{
+  @page{size:58mm auto;margin:0;}
+  body{background:#fff;}
+  #app,#overlay,#toast{display:none !important;}
+  #printArea{display:block !important;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11px;line-height:1.4;white-space:pre;color:#000;}
+}

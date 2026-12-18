@@ -1,0 +1,102 @@
+/* 세로 화면 · 모바일 장바구니 서랍 */
+/* ---------- portrait ---------- */
+@media (orientation:portrait){
+  #cartPane{width:44%;min-width:280px;flex:0 0 44%;}
+  #menuGrid{grid-template-columns:repeat(2,1fr);}
+  .grid4{grid-template-columns:repeat(3,1fr);}
+  .kpi{grid-template-columns:repeat(2,1fr);}
+  .bigamt{font-size:40px;}
+}
+
+/* ---------- 모바일 장바구니 서랍 (기본값: 넓은 화면에선 숨김) ---------- */
+#cartBk{display:none;}
+#cartFab{display:none;}
+#cartEdge{display:none;}
+.cart-x{display:none;}
+.cart-grab{display:none;}
+.lbl-short{display:none;}
+.line.new{background:#dcfce7;box-shadow:inset 0 0 0 2px #86efac;border-radius:10px;}
+
+@media (max-width:900px){
+  :root{--hd:56px;--ft:74px;--rail:78px;}
+
+  /* 상단 바: 넘치지 않게 압축 */
+  #hdr{padding:0 6px;gap:3px;}
+  #hdr .back{min-width:40px;width:40px;height:40px;font-size:21px;border-radius:10px;padding:0;}
+  #hdr .hbtn{min-width:40px;width:40px;height:40px;font-size:17px;padding:0;border-radius:10px;}
+  #hdr .titles{padding-left:0;}
+  #hdr .t1{font-size:15px;}
+  #hdr .t2{font-size:11px;}
+  #hdr .badge{font-size:10px;padding:3px 5px;border-radius:6px;letter-spacing:-.02em;}
+  #hdr .who,#hdr .clock{font-size:11px;}
+  /* 좁은 화면에서는 제목 자리를 지키려고 언어 버튼은 홈(테이블) 화면에만 둔다 (설정 화면에도 언어 선택이 있다) */
+  #hdr .hbtn.lang{display:none;}
+  #hdr[data-screen="tables"] .hbtn.lang{display:inline-flex;min-width:32px;width:32px;font-size:11px;padding:0;}
+  #hdr #saveState{font-size:10px;max-width:48px;overflow:hidden;text-overflow:ellipsis;}
+  .sumline .delhint{width:100%;margin-left:0;text-align:left;font-size:12px;}
+
+  /* 왼쪽 레일 + 메뉴: 서랍이 빠진 만큼 전체 폭 사용 */
+  .rail{padding:8px 5px;gap:6px;}
+  .rail .tab{min-height:52px;font-size:13px;padding:2px;border-radius:10px;}
+  #menuGrid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px 8px 78px;touch-action:pan-y;}
+  .mcard{min-height:96px;font-size:16px;padding:8px 10px;border-radius:12px;}
+  .mcard .price{font-size:16px;}
+  .mcard .en{font-size:11px;}
+  .grid4{grid-template-columns:repeat(3,1fr);}
+
+  /* 주문 내역 = 오른쪽 오버레이 서랍 */
+  #cartPane{
+    position:fixed;top:var(--hd);right:0;bottom:var(--ft);left:auto;
+    width:min(88vw,400px);min-width:0;flex:0 0 auto;z-index:45;
+    border-left:1px solid var(--line);border-radius:18px 0 0 18px;
+    box-shadow:-14px 0 34px rgba(15,23,42,.32);
+    transform:translateX(101%);transition:transform .26s cubic-bezier(.22,.7,.28,1);
+    will-change:transform;touch-action:pan-y;
+  }
+  #app.cart-open #cartPane{transform:translateX(0);}
+  #cartBk{display:block;position:fixed;left:0;right:0;top:var(--hd);bottom:var(--ft);
+    z-index:44;background:rgba(15,23,42,.42);opacity:0;pointer-events:none;transition:opacity .2s;}
+  #app.cart-open #cartBk{opacity:1;pointer-events:auto;}
+  #cartFab{display:flex;position:fixed;right:10px;bottom:calc(var(--ft) + 10px);z-index:43;
+    align-items:center;gap:8px;height:52px;padding:0 16px;border-radius:999px;
+    border:1px solid #166534;background:#15803d;color:#fff;font-family:inherit;
+    font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 8px 20px rgba(21,128,61,.35);}
+  #cartFab:active{background:#166534;}
+  #app.cart-open #cartFab{display:none;}
+  #cartEdge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    position:fixed;right:0;top:42%;transform:translateY(-50%);z-index:43;
+    width:30px;height:104px;padding:0;border:1px solid #166534;border-right:0;border-radius:12px 0 0 12px;
+    background:#15803d;color:#fff;font-family:inherit;font-size:19px;line-height:1;
+    box-shadow:-4px 0 14px rgba(21,128,61,.25);}
+  #cartEdge .chev{font-size:14px;font-weight:800;opacity:.9;}
+  #app.cart-open #cartEdge{display:none;}
+  .cart-grab{display:flex;align-items:center;justify-content:center;height:18px;flex:0 0 18px;cursor:grab;}
+  .cart-grab i{display:block;width:46px;height:5px;border-radius:3px;background:#cbd5e1;}
+  .cart-x{display:inline-flex;}
+  .cart-hd{padding:8px 10px;gap:6px;font-size:15px;}
+  .cart-hd .btn.sm{min-height:44px;min-width:44px;font-size:14px;padding:0 8px;border-radius:10px;}
+  .cart-hd .small{font-size:12px;}
+  .cart-list{padding:0 10px;}
+  .line .nm .t{font-size:15px;}
+  .line .nm .o{font-size:11px;}
+  .line .lt{min-width:72px;font-size:15px;}
+  .qbtn{width:44px;height:44px;flex:0 0 44px;font-size:22px;}
+  .qn{min-width:28px;font-size:17px;}
+  .summary{padding:6px 10px 8px;}
+  .summary .r{font-size:14px;}
+  .summary .r.total{font-size:22px;}
+
+  /* 하단 액션 바: 짧은 이름 + 절대 줄바꿈 없음 */
+  #ftr{padding:0 8px;gap:6px;}
+  #ftr .grow{overflow:hidden;}
+  #ftr .btn{min-height:56px;min-width:0;font-size:14px;padding:0 9px;border-radius:11px;}
+  #ftr .btn.lg{min-height:56px;font-size:15px;padding:0 9px;}
+  #ftr .btn.main{min-height:60px;font-size:16px;padding:0 12px;}
+  #ftr .small{font-size:12px;}
+  .lbl-full{display:none;}
+  .lbl-short{display:inline;}
+}
+
+@media (max-width:430px){
+  #ftr .tstats{display:none;}
+}
