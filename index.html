@@ -464,7 +464,7 @@ var I18N = {
     'lk.title':'화면 잠금','lk.pin':'PIN 입력','lk.unlock':'해제','lk.wrong':'PIN이 맞지 않습니다',
     'lk.hint':'테스트판 기본 PIN — 사장 {a} · 리나 {b} · 수미 {c}','lk.pick':'직원을 고르세요',
     'lk.locked':'화면이 잠겼습니다','lk.auto':'3분 무입력으로 잠겼습니다',
-    'lk.unlockedTip':'해제 상태 · 눌러서 화면 잠금','lk.lockedTip':'잠금 상태',
+    'lk.unlockedTip':'해제 상태 · 눌러서 화면 잠금','lk.lockedTip':'잠금 상태','lk.lockBtn':'화면 잠금',
     'cf.title':'확인','msg.db':'저장소를 열 수 없습니다. 브라우저 저장이 허용되어 있는지 확인하세요.',
     'act.ownerOnly':'사장 PIN이 필요합니다','act.needOwner':'이 화면은 사장만 열 수 있습니다',
     'void.reason':'취소 사유','void.itemDone':'항목을 취소했습니다',
@@ -573,7 +573,7 @@ var I18N = {
     'lk.title':'Layar terkunci','lk.pin':'Masukkan PIN','lk.unlock':'Buka','lk.wrong':'PIN tidak sesuai',
     'lk.hint':'PIN versi uji — Pemilik {a} · Lina {b} · Sumi {c}','lk.pick':'Pilih karyawan',
     'lk.locked':'Layar terkunci','lk.auto':'Terkunci otomatis setelah 3 menit',
-    'lk.unlockedTip':'Tidak terkunci · ketuk untuk kunci layar','lk.lockedTip':'Terkunci',
+    'lk.unlockedTip':'Tidak terkunci · ketuk untuk kunci layar','lk.lockedTip':'Terkunci','lk.lockBtn':'Kunci layar',
     'cf.title':'Konfirmasi','msg.db':'Penyimpanan tidak bisa dibuka. Periksa izin penyimpanan peramban.',
     'act.ownerOnly':'Perlu PIN pemilik','act.needOwner':'Layar ini hanya untuk pemilik',
     'void.reason':'Alasan batal','void.itemDone':'Item dibatalkan',
@@ -1968,7 +1968,8 @@ function renderSettings() {
 function renderOverlay() {
   var h = '';
   if (S.sheet) { h += renderSheet(); }
-  if (S.pin) { h += renderPin(); }
+  /* 잠금 화면은 renderLock 이 PIN 입력까지 그린다(같은 S.pin 을 쓰므로 중복으로 그리지 않는다) */
+  if (S.pin && !S.locked) { h += renderPin(); }
   if (S.keypad) { h += renderKeypad(); }
   if (S.confirm) { h += renderConfirm(); }
   if (S.locked) { h += renderLock(); }
@@ -2344,7 +2345,7 @@ function sheetAdmin() {
   h += '</div>';
   h += '<div class="sheet-ft"><button class="btn" data-act="adminClose">' + esc(t('common.close')) + '</button>' +
     '<div class="grow"></div><button class="btn" data-act="lockNow" data-lock-state="' + (S.locked ? 'locked' : 'open') + '">' +
-    (S.locked ? '🔒' : '🔓') + ' ' + esc(t('lk.title')) + '</button></div>';
+    (S.locked ? '🔒' : '🔓') + ' ' + esc(t('lk.lockBtn')) + '</button></div>';
   h += '</div></div>';
   return h;
 }
