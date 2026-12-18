@@ -76,8 +76,6 @@ body{
 .sumline{display:flex;align-items:center;gap:14px;padding:10px 16px;font-size:18px;color:#374151;}
 .sumline b{font-size:20px;}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 16px 16px;overflow-y:auto;flex:1;min-height:0;align-content:start;}
-.tcell{position:relative;display:flex;min-width:0;}
-.tcell .tcard{flex:1;min-width:0;}
 .tcard{min-height:120px;border-radius:16px;background:#fff;border:2px solid var(--line);
   display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;
   font-family:inherit;text-align:left;cursor:pointer;}
@@ -87,10 +85,6 @@ body{
 .tcard .amt{font-size:19px;font-weight:800;color:#c2410c;}
 .tcard.busy{background:#fff7ed;border-color:#fdba74;}
 .tcard.take{background:#ecfdf5;border-color:#6ee7b7;}
-.tcard-del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;
-  border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:17px;line-height:1;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;}
-.tcard-del:active{background:#fee2e2;}
 .sumline{flex-wrap:wrap;}
 .sumline .delhint{margin-left:auto;text-align:right;}
 
@@ -271,7 +265,6 @@ select.inp{height:56px;}
   #hdr .hbtn.lang{display:none;}
   #hdr[data-screen="tables"] .hbtn.lang{display:inline-flex;min-width:32px;width:32px;font-size:11px;padding:0;}
   #hdr #saveState{font-size:10px;max-width:48px;overflow:hidden;text-overflow:ellipsis;}
-  .tcard-del{width:32px;height:32px;font-size:15px;top:4px;right:4px;}
   .sumline .delhint{width:100%;margin-left:0;text-align:left;font-size:12px;}
 
   /* 왼쪽 레일 + 메뉴: 서랍이 빠진 만큼 전체 폭 사용 */
@@ -336,6 +329,10 @@ select.inp{height:56px;}
   .lbl-short{display:inline;}
 }
 
+@media (max-width:430px){
+  #ftr .tstats{display:none;}
+}
+
 /* ---------- print (58mm receipt / closing) ---------- */
 @media print{
   @page{size:58mm auto;margin:0;}
@@ -380,11 +377,11 @@ var I18N = {
     'pay.exact':'딱 맞춤',
     'tables.title':'테이블 선택','tables.sum':'테이블 {t} · 사용 중 {b} · 빈 {e}',
     'tables.busy':'사용 중','tables.empty':'빈','tables.today':'오늘 {n}건 · {amt}',
-    'tables.takeaway':'+ 포장','tables.addtable':'+ 테이블','tables.takecard':'포장',
-    'tables.addedTable':'테이블을 하나 늘렸습니다',
-    'tables.del':'삭제','tables.delTitle':'테이블 삭제','tables.delMsg':'빈 테이블 {n}번을 삭제할까요?',
-    'tables.delBusy':'사용 중인 테이블은 삭제할 수 없습니다','tables.delDone':'테이블 {n}번을 삭제했습니다',
-    'tables.delLast':'테이블은 하나 이상 있어야 합니다','tables.delHint':'빈 테이블의 🗑를 누르면 삭제할 수 있습니다',
+    'tables.takeaway':'+ 포장','tables.addtable':'+ 테이블','tables.deltable':'- 테이블','tables.takecard':'포장',
+    'tables.addedTable':'테이블 {n}번을 추가했습니다',
+    'tables.del':'삭제','tables.delTitle':'테이블 삭제','tables.delMsg':'마지막 테이블 {n}번을 삭제할까요?',
+    'tables.delBusy':'마지막 {n}번 테이블이 사용 중이라 삭제할 수 없습니다','tables.delDone':'테이블 {n}번을 삭제했습니다',
+    'tables.delLast':'테이블은 하나 이상 있어야 합니다','tables.delHint':'맨 뒤 번호 테이블이 비어 있을 때 - 테이블로 지울 수 있습니다',
     'order.title':'주문','order.cart':'주문 내역','order.cartEmpty':'담긴 메뉴가 없습니다\n왼쪽 메뉴를 눌러 담으세요',
     'order.sold':'품절','order.pay':'결제','order.discount':'할인','order.kitchen':'주방전표',
     'order.kitchenShort':'주방','order.voidShort':'취소',
@@ -489,11 +486,11 @@ var I18N = {
     'pay.exact':'Uang pas',
     'tables.title':'Pilih Meja','tables.sum':'Meja {t} · terisi {b} · kosong {e}',
     'tables.busy':'Terisi','tables.empty':'Kosong','tables.today':'Hari ini {n} trx · {amt}',
-    'tables.takeaway':'+ Bungkus','tables.addtable':'+ Meja','tables.takecard':'Bungkus',
-    'tables.addedTable':'Satu meja ditambahkan',
-    'tables.del':'Hapus','tables.delTitle':'Hapus meja','tables.delMsg':'Hapus meja kosong nomor {n}?',
-    'tables.delBusy':'Meja yang terisi tidak bisa dihapus','tables.delDone':'Meja {n} dihapus',
-    'tables.delLast':'Minimal harus ada satu meja','tables.delHint':'Ketuk 🗑 pada meja kosong untuk menghapus',
+    'tables.takeaway':'+ Bungkus','tables.addtable':'+ Meja','tables.deltable':'- Meja','tables.takecard':'Bungkus',
+    'tables.addedTable':'Meja {n} ditambahkan',
+    'tables.del':'Hapus','tables.delTitle':'Hapus meja','tables.delMsg':'Hapus meja terakhir nomor {n}?',
+    'tables.delBusy':'Meja terakhir nomor {n} sedang terisi, tidak bisa dihapus','tables.delDone':'Meja {n} dihapus',
+    'tables.delLast':'Minimal harus ada satu meja','tables.delHint':'Meja kosong bernomor terakhir bisa dihapus dengan - Meja',
     'order.title':'Pesanan','order.cart':'Pesanan','order.cartEmpty':'Belum ada item\nKetuk menu di sebelah kiri',
     'order.sold':'Habis','order.pay':'Bayar','order.discount':'Diskon','order.kitchen':'Tiket dapur',
     'order.kitchenShort':'Dapur','order.voidShort':'Batal',
@@ -641,18 +638,33 @@ function reasonLabel(r) {
   for (var i = 0; i < keys.length; i++) { if (k === keys[i]) { return t(k); } }
   return r;
 }
-/* 테이블 번호 목록 (settings.table_numbers, 없으면 1..table_count) */
-function tableList(st) {
+/* 테이블 수: settings.table_count 가 기준 (없는 옛 데이터는 table_numbers 길이로) */
+function tableCount(st) {
   st = st || S.settings || {};
-  var arr = [], i;
-  if (st.table_numbers && st.table_numbers.length) {
-    for (i = 0; i < st.table_numbers.length; i++) { arr.push(num(st.table_numbers[i])); }
-    arr.sort(function (a, b) { return a - b; });
-    return arr;
-  }
-  var n = Math.max(1, num(st.table_count, 1));
+  var n = num(st.table_count, 0);
+  if (n < 1 && st.table_numbers && st.table_numbers.length) { n = st.table_numbers.length; }
+  return Math.max(1, n);
+}
+/* 테이블 번호 목록: 항상 1, 2, 3, …, N 으로 연속 */
+function tableList(st) {
+  var n = tableCount(st), arr = [], i;
   for (i = 1; i <= n; i++) { arr.push(i); }
   return arr;
+}
+/* settings.table_numbers 를 1..N 으로 맞춘다. minCount(사용 중인 테이블 번호 등)가 더 크면 그때까지 살린다.
+   바뀐 내용이 있으면 true 를 돌려준다. */
+function syncTableNumbers(st, minCount) {
+  st = st || S.settings || {};
+  var n = Math.max(1, tableCount(st), num(minCount, 1));
+  var same = (num(st.table_count, 0) === n) && !!(st.table_numbers && st.table_numbers.length === n);
+  var arr = [], i;
+  for (i = 1; i <= n; i++) {
+    arr.push(i);
+    if (same && num(st.table_numbers[i - 1]) !== i) { same = false; }
+  }
+  st.table_count = n;
+  st.table_numbers = arr;
+  return !same;
 }
 
 /* ------------------------------------------------------------
@@ -1403,9 +1415,10 @@ function renderBody() {
 function renderFooter() {
   var st = S.settings, h = '<footer id="ftr">';
   if (S.screen === 'tables') {
-    h += '<div class="grow small">' + esc(t('tables.today', { n: S.todayStats.count, amt: money(S.todayStats.total) })) + '</div>';
+    h += '<div class="grow small tstats">' + esc(t('tables.today', { n: S.todayStats.count, amt: money(S.todayStats.total) })) + '</div>';
     h += '<button class="btn lg" data-act="newTakeaway">' + esc(t('tables.takeaway')) + '</button>';
     h += '<button class="btn lg" data-act="addTable">' + esc(t('tables.addtable')) + '</button>';
+    h += '<button class="btn lg danger" data-act="delTable">' + esc(t('tables.deltable')) + '</button>';
   } else if (S.screen === 'order') {
     var tot = S.totals ? S.totals.grand_total : 0;
     h += '<button class="btn" data-act="openKitchen"><span class="lbl-full">' + esc(t('order.kitchen')) + '</span><span class="lbl-short">' + esc(t('order.kitchenShort')) + '</span></button>';
@@ -1461,18 +1474,14 @@ function renderTables() {
   h += '<div class="sumline"><span>' + esc(t('tables.sum', { t: tables.length, b: busy, e: tables.length - busy })) + '</span>' +
     '<span class="tiny muted delhint">' + esc(t('tables.delHint')) + '</span></div>';
 
-  /* 테이블: 빈 테이블 카드에는 삭제(🗑) 버튼을 함께 보여 준다 */
+  /* 테이블: 번호는 항상 1..N 연속. 개별 삭제 버튼은 없고 하단 - 테이블로 맨 뒤 1개만 줄인다 */
   h += '<div class="grid4">';
   for (ti = 0; ti < tables.length; ti++) {
     n = tables[ti];
     o = S.tableOrders[n];
     if (!o) {
-      h += '<div class="tcell">' +
-        '<button class="tcard" data-act="openTable" data-n="' + n + '">' +
-        '<span class="no">' + n + '</span><span class="st">' + esc(t('tables.empty')) + '</span></button>' +
-        '<button class="tcard-del" data-act="delTable" data-n="' + n + '" title="' + esc(t('tables.delTitle')) +
-        '" aria-label="' + esc(t('tables.delTitle')) + '">🗑</button>' +
-        '</div>';
+      h += '<button class="tcard" data-act="openTable" data-n="' + n + '">' +
+        '<span class="no">' + n + '</span><span class="st">' + esc(t('tables.empty')) + '</span></button>';
     } else {
       h += '<button class="tcard busy" data-act="openTable" data-n="' + n + '">' +
         '<span class="no">' + n + '</span>' +
@@ -1495,18 +1504,16 @@ function renderTables() {
   return h;
 }
 
-/* 빈 테이블 삭제: settings.table_numbers 에서 빼고 저장한다 */
-function deleteTable(n) {
-  var st = S.settings, i;
+/* 테이블 삭제: 항상 맨 뒤(마지막 번호 N번) 1개만 줄인다. 빈 테이블일 때만, 1개 남으면 막는다 */
+function deleteLastTable() {
+  var st = S.settings;
   var list = tableList(st);
-  var found = false;
-  for (i = 0; i < list.length; i++) { if (list[i] === n) { found = true; } }
-  if (!found) { return Promise.resolve(); }
-  if (S.tableOrders[n]) { showToast(t('tables.delBusy')); return Promise.resolve(); }
+  var n = list[list.length - 1];
   if (list.length <= 1) { showToast(t('tables.delLast')); return Promise.resolve(); }
+  if (S.tableOrders[n]) { showToast(t('tables.delBusy', { n: n })); return Promise.resolve(); }
   askConfirm(t('tables.delTitle'), t('tables.delMsg', { n: n }), t('common.del'), function () {
     var next = [];
-    for (var j = 0; j < list.length; j++) { if (list[j] !== n) { next.push(list[j]); } }
+    for (var j = 0; j < list.length - 1; j++) { next.push(list[j]); }
     st.table_numbers = next;
     st.table_count = next.length;
     st.updated_at = Date.now();
@@ -3167,13 +3174,12 @@ function doAction(act, d) {
     }); break;
     case 'newTakeaway': safe(openTakeaway); break;
     case 'addTable':
-      var tl = tableList(st), mx = 0;
-      for (var ti = 0; ti < tl.length; ti++) { if (tl[ti] > mx) { mx = tl[ti]; } }
-      tl.push(mx + 1);
+      var tl = tableList(st), added = tl.length + 1;
+      tl.push(added);
       st.table_numbers = tl; st.table_count = tl.length; st.updated_at = Date.now();
-      safe(function () { return dbPut('settings', st).then(function () { showToast(t('tables.addedTable')); render(); }); });
+      safe(function () { return dbPut('settings', st).then(function () { showToast(t('tables.addedTable', { n: added })); render(); }); });
       break;
-    case 'delTable': safe(function () { return deleteTable(num(d.n)); }); break;
+    case 'delTable': safe(function () { return deleteLastTable(); }); break;
 
     /* 주문 */
     case 'setCat': S.activeCat = d.id; render(); break;
@@ -3753,15 +3759,11 @@ function collectSettings() {
   v = val('se_table_count');
   if (v !== null) {
     var newCount = Math.max(1, num(v, 1));
-    var curTables = tableList(st);
-    if (newCount !== curTables.length) {
-      var nextTables = curTables.slice(0, newCount);
-      var mxT = 0, ti2;
-      for (ti2 = 0; ti2 < curTables.length; ti2++) { if (curTables[ti2] > mxT) { mxT = curTables[ti2]; } }
-      while (nextTables.length < newCount) { mxT++; nextTables.push(mxT); }
-      st.table_numbers = nextTables;
-    }
+    var mxBusy = 0, tb;
+    for (tb in S.tableOrders) { if (num(tb) > mxBusy) { mxBusy = num(tb); } }
+    if (newCount < mxBusy) { newCount = mxBusy; }
     st.table_count = newCount;
+    syncTableNumbers(st);
   }
   v = val('se_idle'); if (v !== null) { st.idle_lock_seconds = Math.max(0, num(v)); }
   v = val('se_lang'); if (v !== null) { st.ui_language = v; }
@@ -4065,6 +4067,7 @@ function startTimers() {
 function touchActivity() { S.lastActivity = Date.now(); }
 
 function boot() {
+  var tablesFixed = false;
   storageProbe().then(function () {
     return dbGet('settings', 'app').then(function (st) {
       if (st) { return st; }
@@ -4073,9 +4076,7 @@ function boot() {
   }).then(function (st) {
     S.settings = st;
     LANG = st.ui_language || 'ko';
-    if (!S.settings.table_numbers || !S.settings.table_numbers.length) {
-      S.settings.table_numbers = tableList(S.settings);
-    }
+    tablesFixed = syncTableNumbers(S.settings);
     syncDocLang();
     return loadCatalog();
   }).then(function () {
@@ -4088,6 +4089,14 @@ function boot() {
     S.clock = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     return refreshTables();
   }).then(function () {
+    /* 중간 번호가 빠졌던 옛 데이터 보정: 사용 중인 주문이 있는 테이블 번호는 살리고, table_numbers 는 1..N 으로 */
+    var mxOpen = 0, k;
+    for (k in S.tableOrders) { if (num(k) > mxOpen) { mxOpen = num(k); } }
+    if (syncTableNumbers(S.settings, mxOpen)) { tablesFixed = true; }
+    if (tablesFixed) {
+      S.settings.updated_at = Date.now();
+      dbPut('settings', S.settings);
+    }
     render();
     startTimers();
     if (!S.settings.first_run_done) { S.sheet = { type: 'welcome' }; render(); }
