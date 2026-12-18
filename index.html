@@ -3836,7 +3836,7 @@ function cdMove(ev) {
   _cdrag.dx = dx;
   var w = _cdrag.w, tx, op;
   if (_cdrag.open0) { tx = Math.max(0, dx); op = Math.max(0, 1 - tx / w); }
-  else { tx = Math.min(0, w + dx); op = Math.min(1, Math.max(0, (-dx) / w)); }
+  else { tx = Math.max(0, w + dx); op = Math.min(1, Math.max(0, (-dx) / w)); }
   _cdrag.pane.style.transition = 'none';
   _cdrag.pane.style.transform = 'translateX(' + tx + 'px)';
   if (_cdrag.bk) { _cdrag.bk.style.opacity = String(op); }
