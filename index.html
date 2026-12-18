@@ -23,17 +23,21 @@ body{
 
 /* ---------- header ---------- */
 #hdr{flex:0 0 var(--hd);height:var(--hd);display:flex;align-items:center;gap:10px;
-  padding:0 10px;background:#111827;color:#fff;overflow:hidden;}
-#hdr .back{min-width:56px;height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
-  background:transparent;color:#fff;font-size:26px;font-weight:800;}
+  padding:0 10px;background:#111827;color:#e2e8f0;overflow:hidden;}
+#hdr .back{min-width:56px;height:56px;border-radius:12px;border:1px solid rgba(226,232,240,.38);
+  background:transparent;color:#e2e8f0;font-size:26px;font-weight:800;}
 #hdr .titles{flex:1;min-width:0;}
-#hdr .t1{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#hdr .t2{font-size:14px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#hdr .hbtn{min-width:56px;height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
-  background:transparent;color:#fff;font-size:20px;font-weight:700;padding:0 10px;}
+#hdr .t1{font-size:22px;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#hdr .t2{font-size:14px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#hdr .hbtn{min-width:56px;height:56px;border-radius:12px;border:1px solid rgba(226,232,240,.38);
+  background:transparent;color:#e2e8f0;font-size:20px;font-weight:700;padding:0 10px;}
+#hdr .hbtn.lk-open{color:#fde68a;border-color:rgba(253,230,138,.55);}
+#hdr .hbtn.lk-locked{color:#fca5a5;border-color:rgba(252,165,165,.55);}
+#hdr .hbtn.lang{min-width:52px;padding:0 6px;font-size:14px;font-weight:800;letter-spacing:.02em;}
 #hdr .badge{background:#f59e0b;color:#111827;font-size:14px;font-weight:800;border-radius:8px;padding:5px 9px;white-space:nowrap;}
-#hdr .who{font-size:15px;color:#d1d5db;white-space:nowrap;}
-#hdr .clock{font-size:15px;color:#d1d5db;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#hdr .who{font-size:15px;color:#e2e8f0;white-space:nowrap;}
+#hdr .clock{font-size:15px;color:#e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#hdr #saveState{color:#cbd5e1;font-weight:700;}
 
 /* ---------- generic ---------- */
 #main{flex:1;min-height:0;display:flex;overflow:hidden;background:var(--bg);}
@@ -72,6 +76,8 @@ body{
 .sumline{display:flex;align-items:center;gap:14px;padding:10px 16px;font-size:18px;color:#374151;}
 .sumline b{font-size:20px;}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 16px 16px;overflow-y:auto;flex:1;min-height:0;align-content:start;}
+.tcell{position:relative;display:flex;min-width:0;}
+.tcell .tcard{flex:1;min-width:0;}
 .tcard{min-height:120px;border-radius:16px;background:#fff;border:2px solid var(--line);
   display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;
   font-family:inherit;text-align:left;cursor:pointer;}
@@ -81,6 +87,12 @@ body{
 .tcard .amt{font-size:19px;font-weight:800;color:#c2410c;}
 .tcard.busy{background:#fff7ed;border-color:#fdba74;}
 .tcard.take{background:#ecfdf5;border-color:#6ee7b7;}
+.tcard-del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;
+  border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;}
+.tcard-del:active{background:#fee2e2;}
+.sumline{flex-wrap:wrap;}
+.sumline .delhint{margin-left:auto;text-align:right;}
 
 /* ---------- order screen ---------- */
 #orderWrap{flex:1;display:flex;min-height:0;}
@@ -255,7 +267,10 @@ select.inp{height:56px;}
   #hdr .t2{font-size:11px;}
   #hdr .badge{font-size:10px;padding:3px 5px;border-radius:6px;letter-spacing:-.02em;}
   #hdr .who,#hdr .clock{font-size:11px;}
-  #hdr #saveState{font-size:10px;max-width:54px;overflow:hidden;text-overflow:ellipsis;}
+  #hdr .hbtn.lang{min-width:32px;width:32px;font-size:11px;padding:0;}
+  #hdr #saveState{font-size:10px;max-width:48px;overflow:hidden;text-overflow:ellipsis;}
+  .tcard-del{width:32px;height:32px;font-size:15px;top:4px;right:4px;}
+  .sumline .delhint{width:100%;margin-left:0;text-align:left;font-size:12px;}
 
   /* 왼쪽 레일 + 메뉴: 서랍이 빠진 만큼 전체 폭 사용 */
   .rail{padding:8px 5px;gap:6px;}
@@ -358,13 +373,16 @@ var I18N = {
     'common.prev':'◀ 이전','common.next':'다음 ▶','common.yes':'예','common.no':'아니오',
     'common.min':'분','common.people':'명','common.cnt':'건','common.ea':'개','common.item':'항목',
     'common.empty':'없음','common.total':'합계','common.amount':'금액','common.qty':'수량',
-    'common.note':'메모','common.saved':'저장했습니다','common.staff':'직원','common.table':'테이블',
+    'common.note':'메모','common.saved':'저장했습니다','common.staff':'직원','common.table':'테이블','common.incl':'세금 포함',
     'common.none':'없음','common.all':'전체','common.page':'쪽','common.error':'저장 실패','common.clear':'지움',
     'pay.exact':'딱 맞춤',
     'tables.title':'테이블 선택','tables.sum':'테이블 {t} · 사용 중 {b} · 빈 {e}',
     'tables.busy':'사용 중','tables.empty':'빈','tables.today':'오늘 {n}건 · {amt}',
     'tables.takeaway':'+ 포장','tables.addtable':'+ 테이블','tables.takecard':'포장',
     'tables.addedTable':'테이블을 하나 늘렸습니다',
+    'tables.del':'삭제','tables.delTitle':'테이블 삭제','tables.delMsg':'빈 테이블 {n}번을 삭제할까요?',
+    'tables.delBusy':'사용 중인 테이블은 삭제할 수 없습니다','tables.delDone':'테이블 {n}번을 삭제했습니다',
+    'tables.delLast':'테이블은 하나 이상 있어야 합니다','tables.delHint':'빈 테이블의 🗑를 누르면 삭제할 수 있습니다',
     'order.title':'주문','order.cart':'주문 내역','order.cartEmpty':'담긴 메뉴가 없습니다\n왼쪽 메뉴를 눌러 담으세요',
     'order.sold':'품절','order.pay':'결제','order.discount':'할인','order.kitchen':'주방전표',
     'order.kitchenShort':'주방','order.voidShort':'취소',
@@ -417,7 +435,7 @@ var I18N = {
     'cl.noData':'이 기간에 결제 기록이 없습니다','cl.needPin':'마감은 사장 PIN이 필요합니다',
     'cl.pending':'미확인 결제 {n}건 — 단말 전표를 확인하세요','cl.pendingNone':'미확인 결제 없음',
     'cl.terminalEnter':'단말 배치 합계 입력','cl.floatEnter':'시작 시재 입력','cl.countedEnter':'실제 현금 입력',
-    'cl.over':'많음','cl.short':'부족',
+    'cl.over':'많음','cl.short':'부족','cl.cardWord':'카드','cl.cashWord':'현금',
     'mn.title':'메뉴 관리','mn.add':'+ 메뉴','mn.price':'가격','mn.cat':'카테고리','mn.soldout':'품절',
     'mn.nameKo':'이름 (한국어)','mn.nameId':'이름 (인도네시아어)','mn.opts':'옵션 그룹',
     'mn.addGroup':'+ 옵션 그룹','mn.groupName':'그룹 이름','mn.min':'최소','mn.max':'최대',
@@ -442,9 +460,11 @@ var I18N = {
     'se.saved':'설정을 저장했습니다','se.test':'테스트판 정보','se.save':'설정 저장',
     'se.reset':'샘플로 초기화','se.resetConfirm':'모든 주문·설정·메뉴를 지우고 처음 샘플 상태로 되돌립니다. 백업하지 않은 데이터는 사라지고 되돌릴 수 없습니다. 계속할까요?',
     'se.langKo':'한국어','se.langId':'인도네시아어','se.rId':'인도네시아어','se.rKo':'한국어',
+    'se.langChanged':'화면 언어를 바꿨습니다',
     'lk.title':'화면 잠금','lk.pin':'PIN 입력','lk.unlock':'해제','lk.wrong':'PIN이 맞지 않습니다',
     'lk.hint':'테스트판 기본 PIN — 사장 {a} · 리나 {b} · 수미 {c}','lk.pick':'직원을 고르세요',
     'lk.locked':'화면이 잠겼습니다','lk.auto':'3분 무입력으로 잠겼습니다',
+    'lk.unlockedTip':'해제 상태 · 눌러서 화면 잠금','lk.lockedTip':'잠금 상태',
     'cf.title':'확인','msg.db':'저장소를 열 수 없습니다. 브라우저 저장이 허용되어 있는지 확인하세요.',
     'act.ownerOnly':'사장 PIN이 필요합니다','act.needOwner':'이 화면은 사장만 열 수 있습니다',
     'void.reason':'취소 사유','void.itemDone':'항목을 취소했습니다',
@@ -462,13 +482,16 @@ var I18N = {
     'common.prev':'◀ Sebelum','common.next':'Berikut ▶','common.yes':'Ya','common.no':'Tidak',
     'common.min':'mnt','common.people':'org','common.cnt':'trx','common.ea':'pcs','common.item':'Item',
     'common.empty':'Kosong','common.total':'Total','common.amount':'Jumlah','common.qty':'Jumlah',
-    'common.note':'Catatan','common.saved':'Tersimpan','common.staff':'Karyawan','common.table':'Meja',
+    'common.note':'Catatan','common.saved':'Tersimpan','common.staff':'Karyawan','common.table':'Meja','common.incl':'termasuk pajak',
     'common.none':'Tidak ada','common.all':'Semua','common.page':'hal','common.error':'Gagal simpan','common.clear':'Hapus',
     'pay.exact':'Uang pas',
     'tables.title':'Pilih Meja','tables.sum':'Meja {t} · terisi {b} · kosong {e}',
     'tables.busy':'Terisi','tables.empty':'Kosong','tables.today':'Hari ini {n} trx · {amt}',
     'tables.takeaway':'+ Bungkus','tables.addtable':'+ Meja','tables.takecard':'Bungkus',
     'tables.addedTable':'Satu meja ditambahkan',
+    'tables.del':'Hapus','tables.delTitle':'Hapus meja','tables.delMsg':'Hapus meja kosong nomor {n}?',
+    'tables.delBusy':'Meja yang terisi tidak bisa dihapus','tables.delDone':'Meja {n} dihapus',
+    'tables.delLast':'Minimal harus ada satu meja','tables.delHint':'Ketuk 🗑 pada meja kosong untuk menghapus',
     'order.title':'Pesanan','order.cart':'Pesanan','order.cartEmpty':'Belum ada item\nKetuk menu di sebelah kiri',
     'order.sold':'Habis','order.pay':'Bayar','order.discount':'Diskon','order.kitchen':'Tiket dapur',
     'order.kitchenShort':'Dapur','order.voidShort':'Batal',
@@ -521,7 +544,7 @@ var I18N = {
     'cl.noData':'Tidak ada pembayaran pada periode ini','cl.needPin':'Tutup kasir perlu PIN pemilik',
     'cl.pending':'Pembayaran belum pasti {n} — cek struk EDC','cl.pendingNone':'Tidak ada yang menggantung',
     'cl.terminalEnter':'Batch EDC','cl.floatEnter':'Modal awal','cl.countedEnter':'Uang dihitung',
-    'cl.over':'Lebih','cl.short':'Kurang',
+    'cl.over':'Lebih','cl.short':'Kurang','cl.cardWord':'Kartu','cl.cashWord':'Tunai',
     'mn.title':'Kelola Menu','mn.add':'+ Menu','mn.price':'Harga','mn.cat':'Kategori','mn.soldout':'Habis',
     'mn.nameKo':'Nama (Korea)','mn.nameId':'Nama (Indonesia)','mn.opts':'Grup opsi',
     'mn.addGroup':'+ Grup opsi','mn.groupName':'Nama grup','mn.min':'Min','mn.max':'Maks',
@@ -546,9 +569,11 @@ var I18N = {
     'se.saved':'Pengaturan disimpan','se.test':'Info versi uji','se.save':'Simpan pengaturan',
     'se.reset':'Reset ke contoh','se.resetConfirm':'Semua pesanan, pengaturan, menu dihapus dan kembali ke contoh awal. Data yang belum dibackup akan hilang. Lanjut?',
     'se.langKo':'Korea','se.langId':'Indonesia','se.rId':'Indonesia','se.rKo':'Korea',
+    'se.langChanged':'Bahasa layar diubah',
     'lk.title':'Layar terkunci','lk.pin':'Masukkan PIN','lk.unlock':'Buka','lk.wrong':'PIN tidak sesuai',
     'lk.hint':'PIN versi uji — Pemilik {a} · Lina {b} · Sumi {c}','lk.pick':'Pilih karyawan',
     'lk.locked':'Layar terkunci','lk.auto':'Terkunci otomatis setelah 3 menit',
+    'lk.unlockedTip':'Tidak terkunci · ketuk untuk kunci layar','lk.lockedTip':'Terkunci',
     'cf.title':'Konfirmasi','msg.db':'Penyimpanan tidak bisa dibuka. Periksa izin penyimpanan peramban.',
     'act.ownerOnly':'Perlu PIN pemilik','act.needOwner':'Layar ini hanya untuk pemilik',
     'void.reason':'Alasan batal','void.itemDone':'Item dibatalkan',
@@ -575,6 +600,57 @@ function t(k, vars) {
     }
   }
   return s;
+}
+
+/* 화면 언어에 따라 <html lang>과 브라우저 탭 제목도 바꾼다 */
+function syncDocLang() {
+  try {
+    document.documentElement.lang = (LANG === 'id') ? 'id' : 'ko';
+    document.title = t('app.title') + ' · ' + t('test.badge');
+  } catch (e) { }
+}
+/* 매장 이름: 화면 언어에 맞는 이름을 우선 보여 준다 */
+function storeName() {
+  var st = S.settings || {};
+  if (LANG === 'id') { return st.store_name_id || st.store_name || ''; }
+  return st.store_name || st.store_name_id || '';
+}
+/* 샘플 직원 이름: 인도네시아어 화면에서는 익숙한 표기로 */
+var STAFF_NAME_ID = { '사장': 'Pemilik', '리나': 'Lina', '수미': 'Sumi' };
+function staffDisplayName(s, lang) {
+  if (!s) { return ''; }
+  lang = lang || LANG;
+  if (lang === 'id' && STAFF_NAME_ID[s.name]) { return STAFF_NAME_ID[s.name]; }
+  return s.name || '';
+}
+function staffLabel(s) { return staffDisplayName(s, LANG); }
+/* 할인 사유: 저장된 값이 한/인 어느 쪽이어도 현재 언어로 보여 준다 */
+function reasonKeyOf(r) {
+  if (!r) { return ''; }
+  var keys = ['disc.r1', 'disc.r2', 'disc.r3', 'disc.r4'], i;
+  for (i = 0; i < keys.length; i++) {
+    if (r === keys[i] || r === I18N.ko[keys[i]] || r === I18N.id[keys[i]]) { return keys[i]; }
+  }
+  return r;
+}
+function reasonLabel(r) {
+  if (!r) { return ''; }
+  var k = reasonKeyOf(r), keys = ['disc.r1', 'disc.r2', 'disc.r3', 'disc.r4'];
+  for (var i = 0; i < keys.length; i++) { if (k === keys[i]) { return t(k); } }
+  return r;
+}
+/* 테이블 번호 목록 (settings.table_numbers, 없으면 1..table_count) */
+function tableList(st) {
+  st = st || S.settings || {};
+  var arr = [], i;
+  if (st.table_numbers && st.table_numbers.length) {
+    for (i = 0; i < st.table_numbers.length; i++) { arr.push(num(st.table_numbers[i])); }
+    arr.sort(function (a, b) { return a - b; });
+    return arr;
+  }
+  var n = Math.max(1, num(st.table_count, 1));
+  for (i = 1; i <= n; i++) { arr.push(i); }
+  return arr;
 }
 
 /* ------------------------------------------------------------
@@ -756,8 +832,10 @@ function receiptLines(ord, lines, pays, st, staffName) {
   var rid = (st.receipt_language || 'id');
   var L = function (idKey) { var m = idLabels[rid] || idLabels.id; return m[idKey] || idLabels.id[idKey]; };
 
-  out.push(centered(fit(String(st.store_name || '').toUpperCase(), w), w));
-  if (st.store_name_id) { out.push(centered(fit(st.store_name_id, w), w)); }
+  var snFirst = (rid === 'ko') ? (st.store_name || st.store_name_id || '') : (st.store_name_id || st.store_name || '');
+  var snSecond = (rid === 'ko') ? (st.store_name_id || '') : (st.store_name || '');
+  out.push(centered(fit(String(snFirst).toUpperCase(), w), w));
+  if (snSecond && snSecond !== snFirst) { out.push(centered(fit(snSecond, w), w)); }
   if (st.address) {
     var parts = String(st.address).match(/.{1,32}/g) || [];
     for (var a = 0; a < parts.length; a++) { out.push(centered(parts[a], w)); }
@@ -1072,6 +1150,7 @@ function defaultSettings() {
     rounding: '100',
     business_day_cutoff: '04:00',
     table_count: 8,
+    table_numbers: [1, 2, 3, 4, 5, 6, 7, 8],
     krw_rate: 11.6,
     card_terminal_name: 'BCA EDC',
     card_ecr_enabled: false,
@@ -1259,7 +1338,7 @@ function renderHeader() {
   var title = '', sub = '';
   var st = S.settings;
   if (S.screen === 'tables') {
-    title = st.store_name;
+    title = storeName();
     sub = dateLabel(new Date());
   } else if (S.screen === 'order' && S.order) {
     title = S.order.table_no
@@ -1277,13 +1356,13 @@ function renderHeader() {
     sub = dateLabel(new Date());
   } else if (S.screen === 'menu') {
     title = t('mn.title');
-    sub = st.store_name;
+    sub = storeName();
   } else if (S.screen === 'staff') {
     title = t('st.title');
-    sub = st.store_name;
+    sub = storeName();
   } else if (S.screen === 'settings') {
     title = t('se.title');
-    sub = st.store_name;
+    sub = storeName();
   }
 
   h += '<header id="hdr">';
@@ -1293,10 +1372,16 @@ function renderHeader() {
     h += '<div class="who" id="saveState">' + esc(S.savedMsg || t('order.saved')) + '</div>';
   }
   h += '<span class="badge">' + esc(t('test.badge')) + '</span>';
-  h += '<span class="who">' + esc(S.staff ? S.staff.name : '-') + '</span>';
+  h += '<span class="who">' + esc(S.staff ? staffLabel(S.staff) : '-') + '</span>';
   h += '<span class="clock" id="clock">' + esc(S.clock) + '</span>';
-  h += '<button class="hbtn" data-act="lockNow" title="' + esc(t('lk.title')) + '">🔒</button>';
-  h += '<button class="hbtn" data-act="navSettings">⚙</button>';
+  /* 자물쇠 상태: 해제(열림) = 🔓, 잠금(보호) = 🔒 */
+  var lockTip = S.locked ? t('lk.lockedTip') : t('lk.unlockedTip');
+  h += '<button class="hbtn lk' + (S.locked ? ' lk-locked' : ' lk-open') + '" data-act="lockNow" data-lock-state="' +
+    (S.locked ? 'locked' : 'open') + '" title="' + esc(lockTip) + '" aria-label="' + esc(lockTip) + '">' +
+    (S.locked ? '🔒' : '🔓') + '</button>';
+  h += '<button class="hbtn lang" data-act="toggleLang" title="' + esc(t('se.lang')) + '" aria-label="' + esc(t('se.lang')) + '">' +
+    (LANG === 'ko' ? 'ID' : 'KO') + '</button>';
+  h += '<button class="hbtn" data-act="navSettings" title="' + esc(t('se.title')) + '" aria-label="' + esc(t('se.title')) + '">⚙</button>';
   h += '</header>';
   return h;
 }
@@ -1362,23 +1447,30 @@ function renderFooter() {
    10) 테이블 선택
    ------------------------------------------------------------ */
 function renderTables() {
-  var st = S.settings, n, o, busy = 0, h = '';
-  for (n = 1; n <= st.table_count; n++) { if (S.tableOrders[n]) { busy++; } }
+  var st = S.settings, o, busy = 0, ti, n, h = '';
+  var tables = tableList(st);
+  for (ti = 0; ti < tables.length; ti++) { if (S.tableOrders[tables[ti]]) { busy++; } }
   h += '<div id="tablesWrap">';
   if (STORAGE === 'ls') {
     h += '<div class="banner warn" style="margin:10px 16px 0">' + esc(t('misc.lsWarn')) + '</div>';
   } else if (STORAGE === 'mem') {
     h += '<div class="banner warn" style="margin:10px 16px 0">' + esc(t('misc.memWarn')) + '</div>';
   }
-  h += '<div class="sumline">' + esc(t('tables.sum', { t: st.table_count, b: busy, e: st.table_count - busy })) + '</div>';
+  h += '<div class="sumline"><span>' + esc(t('tables.sum', { t: tables.length, b: busy, e: tables.length - busy })) + '</span>' +
+    '<span class="tiny muted delhint">' + esc(t('tables.delHint')) + '</span></div>';
 
-  /* 테이블 */
+  /* 테이블: 빈 테이블 카드에는 삭제(🗑) 버튼을 함께 보여 준다 */
   h += '<div class="grid4">';
-  for (n = 1; n <= st.table_count; n++) {
+  for (ti = 0; ti < tables.length; ti++) {
+    n = tables[ti];
     o = S.tableOrders[n];
     if (!o) {
-      h += '<button class="tcard" data-act="openTable" data-n="' + n + '">' +
-        '<span class="no">' + n + '</span><span class="st">' + esc(t('tables.empty')) + '</span></button>';
+      h += '<div class="tcell">' +
+        '<button class="tcard" data-act="openTable" data-n="' + n + '">' +
+        '<span class="no">' + n + '</span><span class="st">' + esc(t('tables.empty')) + '</span></button>' +
+        '<button class="tcard-del" data-act="delTable" data-n="' + n + '" title="' + esc(t('tables.delTitle')) +
+        '" aria-label="' + esc(t('tables.delTitle')) + '">🗑</button>' +
+        '</div>';
     } else {
       h += '<button class="tcard busy" data-act="openTable" data-n="' + n + '">' +
         '<span class="no">' + n + '</span>' +
@@ -1399,6 +1491,30 @@ function renderTables() {
   }
   h += '</div>';
   return h;
+}
+
+/* 빈 테이블 삭제: settings.table_numbers 에서 빼고 저장한다 */
+function deleteTable(n) {
+  var st = S.settings, i;
+  var list = tableList(st);
+  var found = false;
+  for (i = 0; i < list.length; i++) { if (list[i] === n) { found = true; } }
+  if (!found) { return Promise.resolve(); }
+  if (S.tableOrders[n]) { showToast(t('tables.delBusy')); return Promise.resolve(); }
+  if (list.length <= 1) { showToast(t('tables.delLast')); return Promise.resolve(); }
+  askConfirm(t('tables.delTitle'), t('tables.delMsg', { n: n }), t('common.del'), function () {
+    var next = [];
+    for (var j = 0; j < list.length; j++) { if (list[j] !== n) { next.push(list[j]); } }
+    st.table_numbers = next;
+    st.table_count = next.length;
+    st.updated_at = Date.now();
+    dbPut('settings', st).then(function () {
+      return audit('table_delete', 'table-' + n, { table_no: n }, null);
+    }).then(function () { return refreshTables(); }).then(function () {
+      showToast(t('tables.delDone', { n: n }));
+    });
+  });
+  return Promise.resolve();
 }
 
 /* ------------------------------------------------------------
@@ -1494,7 +1610,7 @@ function renderOrder() {
   /* 모바일: 서랍 바깥(어두운 영역) 누르면 닫힘 + 닫혔을 때 장바구니 요약 버튼 */
   var fabTotal = S.totals ? num(S.totals.grand_total) : computeTotals(S.lines, S.order.discount || null, S.settings).grand_total;
   h += '<div id="cartBk" data-act="cartClose"></div>';
-  h += '<button id="cartFab" data-act="cartOpen">🛒 ' + S.lines.length + esc(t('common.cnt')) +
+  h += '<button id="cartFab" data-act="cartOpen">🛒 ' + S.lines.length + esc(t('common.ea')) +
     ' · ' + money(fabTotal) + ' ›</button>';
   h += '<button id="cartEdge" data-act="cartOpen" aria-label="' + esc(t('order.cart')) + '"><span>🛒</span><span class="chev">‹</span></button>';
   h += '</div>'; /* orderWrap */
@@ -1509,12 +1625,12 @@ function renderSummary() {
     var dl = S.order.discount;
     h += '<div class="r"><span>' + esc(t('order.discount')) +
       (dl.type === 'percent' ? ' ' + (num(dl.value) / 100) + '%' : '') +
-      (dl.reason ? ' · ' + esc(dl.reason) : '') + '</span><span class="v">-' + fmtNum(T.order_discount) + '</span></div>';
+      (dl.reason ? ' · ' + esc(reasonLabel(dl.reason)) : '') + '</span><span class="v">-' + fmtNum(T.order_discount) + '</span></div>';
   }
   if (num(st.service_rate_bp) > 0 || T.service_total > 0) {
     h += '<div class="r"><span>' + esc(t('order.service', { p: num(st.service_rate_bp) / 100 })) + '</span><span class="v">' + fmtNum(T.service_total) + '</span></div>';
   }
-  h += '<div class="r"><span>' + esc(t('order.tax', { l: st.tax_label || 'PBJT', p: num(st.tax_rate_bp) / 100 })) + (st.tax_inclusive ? ' (incl)' : '') + '</span><span class="v">' + fmtNum(T.tax_total) + '</span></div>';
+  h += '<div class="r"><span>' + esc(t('order.tax', { l: st.tax_label || 'PBJT', p: num(st.tax_rate_bp) / 100 })) + (st.tax_inclusive ? ' (' + esc(t('common.incl')) + ')' : '') + '</span><span class="v">' + fmtNum(T.tax_total) + '</span></div>';
   if (num(T.rounding_adj) !== 0) {
     h += '<div class="r"><span>' + esc(t('order.round')) + '</span><span class="v">' + (T.rounding_adj > 0 ? '+' : '') + fmtNum(T.rounding_adj) + '</span></div>';
   }
@@ -1591,11 +1707,13 @@ function renderPayment() {
    13) 영수증
    ------------------------------------------------------------ */
 function currentReceiptLines() {
-  var staffName = S.staff ? S.staff.name : '';
+  var rid = (S.settings && S.settings.receipt_language) || 'id';
+  var stf = S.staff || null;
   var sid = S.order ? S.order.staff_id : '';
   for (var i = 0; i < S.staffList.length; i++) {
-    if (S.staffList[i].id === sid) { staffName = S.staffList[i].name; }
+    if (S.staffList[i].id === sid) { stf = S.staffList[i]; }
   }
+  var staffName = staffDisplayName(stf, rid);
   return receiptLines(S.order, S.lines, S.payments, S.settings, staffName);
 }
 function renderReceipt() {
@@ -1691,7 +1809,9 @@ function renderClosing() {
   h += '<div class="card pad" style="margin-bottom:12px"><h3 style="margin:0 0 6px;font-size:17px">' + esc(t('cl.top')) + '</h3>';
   if (!d.top.length) { h += '<div class="small muted">' + esc(t('common.none')) + '</div>'; }
   for (var k = 0; k < d.top.length; k++) {
-    h += '<div class="kv"><span>' + (k + 1) + '. ' + esc(d.top[k].name) + '</span><b>' + d.top[k].qty + '</b></div>';
+    var tk = d.top[k];
+    var tkName = (LANG === 'id') ? (tk.name_id || tk.name_ko || tk.name || '') : (tk.name_ko || tk.name_id || tk.name || '');
+    h += '<div class="kv"><span>' + (k + 1) + '. ' + esc(tkName) + '</span><b>' + tk.qty + '</b></div>';
   }
   h += '</div>';
 
@@ -1764,7 +1884,7 @@ function renderStaff() {
     var s = S.staffList[i];
     if (s.active === false) { continue; }
     h += '<div class="mrow">';
-    h += '<div class="nm">' + esc(s.name) + '<div class="s">' +
+    h += '<div class="nm">' + esc(staffLabel(s)) + '<div class="s">' +
       esc(s.role === 'owner' ? t('st.owner') : t('st.staff')) + ' · ' + esc(t('st.limit')) + ' ' + (num(s.discount_limit_bp) / 100) + '%</div></div>';
     h += '<div class="p mono">●●●●</div>';
     h += '<button class="btn sm" data-act="staffEdit" data-id="' + esc(s.id) + '">' + esc(t('common.edit')) + '</button>';
@@ -2031,7 +2151,8 @@ function sheetDiscount() {
   h += '<div class="chips" style="margin-top:0">';
   var rs = ['disc.r1', 'disc.r2', 'disc.r3', 'disc.r4'];
   for (var r = 0; r < rs.length; r++) {
-    h += '<button class="chip' + (sh.reason === t(rs[r]) ? ' on' : '') + '" data-act="discReason" data-v="' + esc(t(rs[r])) + '">' + esc(t(rs[r])) + '</button>';
+    var rk = reasonKeyOf(sh.reason);
+    h += '<button class="chip' + (rk === rs[r] ? ' on' : '') + '" data-act="discReason" data-v="' + esc(rs[r]) + '">' + esc(t(rs[r])) + '</button>';
   }
   h += '</div>';
   h += '<div class="kptitle" style="margin-top:10px">' + esc(t('disc.value')) + ' (max ' + fmtNum(base) + ')</div>';
@@ -2090,15 +2211,17 @@ function sheetCash() {
 /* ---------- 주방 전표 ---------- */
 function kitchenTicketText() {
   var o = S.order, d = new Date(), out = [];
-  out.push('== ' + (o.table_no ? 'TABLE ' + o.table_no : 'TAKE AWAY') + ' ==');
+  out.push('== ' + (o.table_no ? t('order.tableNo', { n: o.table_no }) : t('order.take')) + ' ==');
   out.push('#' + o.order_no + '  ' + hm(d));
   out.push('--------------------------');
   for (var i = 0; i < S.lines.length; i++) {
     var ln = S.lines[i];
     if (ln.status === 'voided') { continue; }
-    out.push(ln.qty + ' x ' + (ln.name_ko || ln.name_id));
+    out.push(ln.qty + ' x ' + ((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)));
     var ops = ln.opts || [];
-    for (var j = 0; j < ops.length; j++) { out.push('   - ' + (ops[j].name_ko || ops[j].name_id)); }
+    for (var j = 0; j < ops.length; j++) {
+      out.push('   - ' + ((LANG === 'id') ? (ops[j].name_id || ops[j].name_ko) : (ops[j].name_ko || ops[j].name_id)));
+    }
     if (ln.note) { out.push('   * ' + ln.note); }
   }
   out.push('--------------------------');
@@ -2192,7 +2315,7 @@ function sheetWelcome() {
   h += '<div class="sheet-hd"><div class="h">' + esc(t('test.badge')) + ' · ' + esc(t('app.title')) + '</div></div>';
   h += '<div class="sheet-bd">';
   h += '<div style="font-size:19px;line-height:1.55">';
-  h += '<div>' + esc(t('wel.sample')) + ': <b>' + esc(S.settings.store_name) + '</b></div>';
+  h += '<div>' + esc(t('wel.sample')) + ': <b>' + esc(storeName()) + '</b></div>';
   h += esc(t('misc.testInfo'));
   h += '<div style="margin-top:10px">' + esc(t('lk.hint', { a: '1234', b: '1111', c: '2222' })) + '</div>';
   h += '<div style="margin-top:10px" class="small muted">' + esc(t('wel.tip')) + '</div>';
@@ -2206,7 +2329,7 @@ function sheetWelcome() {
 function sheetAdmin() {
   var s = S.staff || { name: '-', role: 'staff' };
   var h = '<div class="ov"><div class="sheet" style="max-width:560px">';
-  h += sheetHead(t('app.title') + ' · ' + s.name);
+  h += sheetHead(t('app.title') + ' · ' + staffLabel(s));
   h += '<div class="sheet-bd">';
   var items = [
     ['adminClosing', t('cl.title')],
@@ -2220,7 +2343,8 @@ function sheetAdmin() {
   }
   h += '</div>';
   h += '<div class="sheet-ft"><button class="btn" data-act="adminClose">' + esc(t('common.close')) + '</button>' +
-    '<div class="grow"></div><button class="btn" data-act="lockNow">🔒 ' + esc(t('lk.title')) + '</button></div>';
+    '<div class="grow"></div><button class="btn" data-act="lockNow" data-lock-state="' + (S.locked ? 'locked' : 'open') + '">' +
+    (S.locked ? '🔒' : '🔓') + ' ' + esc(t('lk.title')) + '</button></div>';
   h += '</div></div>';
   return h;
 }
@@ -2813,16 +2937,21 @@ function loadClosing() {
         if (p.method === 'cash') { d.sales_cash += num(p.amount); d.cash_count++; }
         else { d.sales_card += num(p.amount); d.card_count++; }
       }
-      var qtyByName = {};
+      var qtyByKey = {}, nameOfKey = {};
       for (i = 0; i < items.length; i++) {
         var it = items[i];
         if (it.status === 'voided') { continue; }
         if (!paidIds[it.order_id]) { continue; }
-        var nm = it.name_ko || it.name_id;
-        qtyByName[nm] = (qtyByName[nm] || 0) + num(it.qty);
+        var mkey = it.menu_item_id || (it.name_ko || it.name_id || '?');
+        qtyByKey[mkey] = (qtyByKey[mkey] || 0) + num(it.qty);
+        nameOfKey[mkey] = { name_ko: it.name_ko || '', name_id: it.name_id || '' };
       }
       var arr = [];
-      for (var k in qtyByName) { if (qtyByName.hasOwnProperty(k)) { arr.push({ name: k, qty: qtyByName[k] }); } }
+      for (var k in qtyByKey) {
+        if (qtyByKey.hasOwnProperty(k)) {
+          arr.push({ name_ko: nameOfKey[k].name_ko, name_id: nameOfKey[k].name_id, qty: qtyByKey[k] });
+        }
+      }
       arr.sort(function (a, b) { return b.qty - a.qty; });
       d.top = arr.slice(0, 3);
       d.avg_ticket = d.order_count ? Math.round(d.sales_total / d.order_count) : 0;
@@ -2901,7 +3030,7 @@ function closingCsv() {
 
 function closingPrintText() {
   var d = S.closing.data, out = [], w = 32;
-  out.push(centered(S.settings.store_name, w));
+  out.push(centered(fit(storeName(), w), w));
   out.push(centered(d.range.from + ' ~ ' + d.range.to, w));
   out.push(sepLine(w));
   out.push(twoCol(t('cl.sales'), fmtNum(d.sales_total), w));
@@ -2909,8 +3038,8 @@ function closingPrintText() {
   out.push(twoCol(t('cl.avg'), fmtNum(d.avg_ticket), w));
   out.push(twoCol(t('cl.guests', { n: d.guest_count }), '', w));
   out.push(sepLine(w));
-  out.push(twoCol('KARTU (' + d.card_count + ')', fmtNum(d.sales_card), w));
-  out.push(twoCol('TUNAI (' + d.cash_count + ')', fmtNum(d.sales_cash), w));
+  out.push(twoCol(t('cl.cardWord') + ' (' + d.card_count + ')', fmtNum(d.sales_card), w));
+  out.push(twoCol(t('cl.cashWord') + ' (' + d.cash_count + ')', fmtNum(d.sales_cash), w));
   out.push(sepLine(w));
   out.push(twoCol(t('cl.tax'), fmtNum(d.tax_total), w));
   out.push(twoCol(t('cl.service'), fmtNum(d.service_total), w));
@@ -2921,7 +3050,7 @@ function closingPrintText() {
   out.push(twoCol(t('cl.float'), fmtNum(num(S.closing.float)), w));
   out.push(twoCol(t('cl.counted'), S.closing.counted === '' ? '-' : fmtNum(S.closing.counted), w));
   out.push(sepLine(w));
-  out.push(centered(hm(Date.now()) + ' ' + (S.staff ? S.staff.name : ''), w));
+  out.push(centered(hm(Date.now()) + ' ' + (S.staff ? staffLabel(S.staff) : ''), w));
   return out.join('\n');
 }
 
@@ -3012,6 +3141,10 @@ function doAction(act, d) {
       break;
     case 'navSettings': S.sheet = { type: 'admin' }; render(); break;
     case 'lockNow': S.locked = true; S.pin = null; render(); break;
+    case 'toggleLang':
+      if (S.screen === 'settings') { collectSettings(); }
+      safe(function () { return changeLanguage(LANG === 'ko' ? 'id' : 'ko'); });
+      break;
 
     /* 모바일 장바구니 서랍 */
     case 'cartOpen': setCartOpen(true); break;
@@ -3031,9 +3164,13 @@ function doAction(act, d) {
     }); break;
     case 'newTakeaway': safe(openTakeaway); break;
     case 'addTable':
-      st.table_count = num(st.table_count) + 1; st.updated_at = Date.now();
+      var tl = tableList(st), mx = 0;
+      for (var ti = 0; ti < tl.length; ti++) { if (tl[ti] > mx) { mx = tl[ti]; } }
+      tl.push(mx + 1);
+      st.table_numbers = tl; st.table_count = tl.length; st.updated_at = Date.now();
       safe(function () { return dbPut('settings', st).then(function () { showToast(t('tables.addedTable')); render(); }); });
       break;
+    case 'delTable': safe(function () { return deleteTable(num(d.n)); }); break;
 
     /* 주문 */
     case 'setCat': S.activeCat = d.id; render(); break;
@@ -3308,7 +3445,7 @@ function openDiscountSheet(lineId) {
   S.sheet = {
     type: 'discount', lineId: lineId || null, target: lineId ? 'line' : 'order',
     mode: cur && cur.type === 'percent' ? 'percent' : 'fixed',
-    value: '', reason: cur ? (cur.reason || '') : '', existing: !!cur
+    value: '', reason: cur ? reasonKeyOf(cur.reason || '') : '', existing: !!cur
   };
   if (cur) { S.sheet.value = String(cur.type === 'percent' ? (num(cur.value) / 100) : num(cur.value)); }
   render();
@@ -3610,7 +3747,19 @@ function collectSettings() {
   v = val('se_rounding'); if (v !== null) { st.rounding = v; }
   v = val('se_krw_rate'); if (v !== null) { st.krw_rate = parseFloat(v || '0') || 0; }
   v = val('se_cutoff'); if (v !== null) { st.business_day_cutoff = v; }
-  v = val('se_table_count'); if (v !== null) { st.table_count = Math.max(1, num(v, 1)); }
+  v = val('se_table_count');
+  if (v !== null) {
+    var newCount = Math.max(1, num(v, 1));
+    var curTables = tableList(st);
+    if (newCount !== curTables.length) {
+      var nextTables = curTables.slice(0, newCount);
+      var mxT = 0, ti2;
+      for (ti2 = 0; ti2 < curTables.length; ti2++) { if (curTables[ti2] > mxT) { mxT = curTables[ti2]; } }
+      while (nextTables.length < newCount) { mxT++; nextTables.push(mxT); }
+      st.table_numbers = nextTables;
+    }
+    st.table_count = newCount;
+  }
   v = val('se_idle'); if (v !== null) { st.idle_lock_seconds = Math.max(0, num(v)); }
   v = val('se_lang'); if (v !== null) { st.ui_language = v; }
   v = val('se_receipt_lang'); if (v !== null) { st.receipt_language = v; }
@@ -3619,11 +3768,36 @@ function collectSettings() {
   return st;
 }
 function settingsSave() {
+  var oldLang = LANG;
   var st = collectSettings();
+  if (st.ui_language !== oldLang) {
+    if ((st.receipt_language === 'ko' || st.receipt_language === 'id') && st.receipt_language === oldLang) {
+      st.receipt_language = st.ui_language;
+    }
+  }
   LANG = st.ui_language || 'ko';
+  syncDocLang();
+  S.savedMsg = t('order.saved') + ' ✓';
   dbPut('settings', st).then(function () {
     showToast(t('se.saved'));
-    render();
+  });
+}
+/* 화면 언어 전환: 저장하고 바로 다시 그린다. (영수증 언어가 화면 언어와 같았으면 함께 바뀐다) */
+function changeLanguage(lang) {
+  if (lang !== 'ko' && lang !== 'id') { return Promise.resolve(); }
+  var st = S.settings;
+  var old = st.ui_language || 'ko';
+  st.ui_language = lang;
+  if ((st.receipt_language === 'ko' || st.receipt_language === 'id') && st.receipt_language === old) {
+    st.receipt_language = lang;
+  }
+  st.updated_at = Date.now();
+  LANG = lang;
+  syncDocLang();
+  S.savedMsg = t('order.saved') + ' ✓';
+  return dbPut('settings', st).then(function () {
+    showToast(t('se.langChanged'));
+    if (S.screen === 'closing' && S.closing.data) { refreshClosing(); }
   });
 }
 
@@ -3896,6 +4070,10 @@ function boot() {
   }).then(function (st) {
     S.settings = st;
     LANG = st.ui_language || 'ko';
+    if (!S.settings.table_numbers || !S.settings.table_numbers.length) {
+      S.settings.table_numbers = tableList(S.settings);
+    }
+    syncDocLang();
     return loadCatalog();
   }).then(function () {
     if (!S.staff) {
@@ -3958,7 +4136,24 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   var el = e.target;
   if (!el || !el.id) { return; }
-  if (el.id === 'backupFile' && el.files && el.files.length) { handleRestoreFile(el.files[0]); }
+  if (el.id === 'backupFile' && el.files && el.files.length) { handleRestoreFile(el.files[0]); return; }
+  if (el.id === 'se_lang') {
+    /* 화면 언어는 고르는 즉시 바뀐다 */
+    var prevUi = S.settings.ui_language || 'ko';
+    collectSettings();
+    var picked = S.settings.ui_language;
+    S.settings.ui_language = prevUi;
+    if (picked !== prevUi) { safe(function () { return changeLanguage(picked); }); }
+    return;
+  }
+  if (el.id === 'se_receipt_lang') {
+    /* 영수증 언어도 고르는 즉시 저장 */
+    collectSettings();
+    safe(function () {
+      return dbPut('settings', S.settings).then(function () { render(); });
+    });
+    return;
+  }
 });
 document.addEventListener('touchstart', function () { touchActivity(); }, { passive: true });
 
