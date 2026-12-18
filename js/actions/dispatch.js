@@ -9,6 +9,18 @@ function safe(fn) {
   catch (e) { showToast('⚠ ' + (e && e.message ? e.message : e)); }
 }
 
+/* 주방에 보낸 줄은 점장·사장 승인 뒤에만 고친다 (보내기 전 줄은 바로) */
+function withLineEdit(ln, fn) {
+  if (!ln) { return; }
+  if (!lineIsSent(ln)) { fn(null); return; }
+  if (S.sheet && S.sheet.approvedLine === ln.id) { fn(S.sheet.approvedBy || null); return; }
+  requirePerm('order.editSent', function (approver) {
+    audit('edit_sent_line', S.order ? S.order.id : '', { line: ln.id, name: ln.name_ko, qty: ln.qty }, null,
+      { approver_id: approver.id });
+    fn(approver);
+  });
+}
+
 function doAction(act, d) {
   var st = S.settings;
   switch (act) {
@@ -20,7 +32,7 @@ function doAction(act, d) {
       else { safe(goTables); }
       break;
     case 'navSettings': S.sheet = { type: 'admin' }; render(); break;
-    case 'lockNow': S.locked = true; S.pin = null; render(); break;
+    case 'lockNow': safe(lockScreen); break;
     case 'toggleLang':
       if (S.screen === 'settings') { collectSettings(); }
       safe(function () { return changeLanguage(LANG === 'ko' ? 'id' : 'ko'); });
@@ -31,10 +43,12 @@ function doAction(act, d) {
     case 'cartClose': setCartOpen(false); break;
 
     /* 관리 메뉴 */
-    case 'adminClosing': S.sheet = null; requireOwner(function () { S.screen = 'closing'; refreshClosing(); }); break;
-    case 'adminMenu': S.sheet = null; requireOwner(function () { S.screen = 'menu'; S.menu.page = 0; render(); }); break;
-    case 'adminStaff': S.sheet = null; requireOwner(function () { S.screen = 'staff'; render(); }); break;
-    case 'adminSettings': S.sheet = null; requireOwner(function () { S.screen = 'settings'; render(); }); break;
+    case 'adminClosing': S.sheet = null; requirePerm('closing.today', function () {
+      S.screen = 'closing'; S.closing.period = 'today'; refreshClosing();
+    }, { screen: true }); break;
+    case 'adminMenu': S.sheet = null; requirePerm('menu.soldout', function () { S.screen = 'menu'; S.menu.page = 0; render(); }, { screen: true }); break;
+    case 'adminStaff': S.sheet = null; requirePerm('staff.manage', function () { S.screen = 'staff'; render(); }, { screen: true }); break;
+    case 'adminSettings': S.sheet = null; requirePerm('settings', function () { S.screen = 'settings'; render(); }, { screen: true }); break;
     case 'adminClose': S.sheet = null; render(); break;
 
     /* 테이블 */
@@ -43,44 +57,69 @@ function doAction(act, d) {
       return loadOrder(d.id).then(function () { S.screen = 'order'; S.activeCat = 'all'; S.cartOpen = true; render(); });
     }); break;
     case 'newTakeaway': safe(openTakeaway); break;
-    case 'addTable':
+    case 'addTable': requirePerm('table.manage', function () {
       var tl = tableList(st), added = tl.length + 1;
       tl.push(added);
       st.table_numbers = tl; st.table_count = tl.length; st.updated_at = Date.now();
       safe(function () { return dbPut('settings', st).then(function () { showToast(t('tables.addedTable', { n: added })); render(); }); });
-      break;
-    case 'delTable': safe(function () { return deleteLastTable(); }); break;
+    }); break;
+    case 'delTable': requirePerm('table.manage', function () { safe(function () { return deleteLastTable(); }); }); break;
 
     /* 주문 */
     case 'setCat': S.activeCat = d.id; render(); break;
     case 'addItem': safe(function () { addItemToCart(d.id); }); break;
     case 'lineOpen': safe(function () {
       var ln = lineById(d.id);
-      if (ln) { openOptionSheet(ln.menu_item_id, ln.id); }
+      withLineEdit(ln, function (approver) {
+        openOptionSheet(ln.menu_item_id, ln.id);
+        if (approver && S.sheet) { S.sheet.approvedLine = ln.id; S.sheet.approvedBy = approver; }
+      });
     }); break;
     case 'lineInc': safe(function () {
-      var ln = lineById(d.id); if (ln) { ln.qty++; saveOrder(); render(); }
+      var ln = lineById(d.id);
+      if (!ln) { return; }
+      if (lineIsSent(ln)) {
+        /* 이미 주방에 보낸 메뉴를 더 시키면 새 줄(전송 전)로 담는다 */
+        var nl = pushLine({ menu_item_id: ln.menu_item_id, name_ko: ln.name_ko, name_id: ln.name_id,
+          unit_price: ln.unit_price, qty: 1, opts: (ln.opts || []).slice(), note: ln.note || '', line_discount: 0 });
+        openCartOnAdd(nl ? nl.id : null);
+      } else { ln.qty++; }
+      saveOrder(); render();
     }); break;
     case 'lineDec': safe(function () {
       var ln = lineById(d.id);
-      if (ln) {
+      withLineEdit(ln, function () {
+        if (lineIsSent(ln)) { audit('void_item', S.order.id, { name: ln.name_ko, qty: 1, total: lineUnitTotal(ln) }, null); }
         ln.qty--;
-        if (ln.qty <= 0) { removeLine(d.id); }
+        if (ln.qty <= 0) { removeLine(ln.id); }
         saveOrder(); render();
-      }
+      });
     }); break;
     case 'lineDelete': safe(function () {
       var ln = lineById(d.id);
-      if (ln && S.order) {
-        audit('void_item', S.order.id, { name: ln.name_ko, qty: ln.qty, total: lineTotal(ln) }, null);
-      }
-      removeLine(d.id); S.sheet = null; saveOrder(); render();
-      showToast(t('void.itemDone'));
+      withLineEdit(ln, function () {
+        if (S.order) { audit('void_item', S.order.id, { name: ln.name_ko, qty: ln.qty, total: lineTotal(ln) }, null); }
+        removeLine(ln.id); S.sheet = null; saveOrder(); render();
+        showToast(t('void.itemDone'));
+      });
     }); break;
     case 'openKitchen': S.sheet = { type: 'kitchen' }; render(); break;
+    case 'kitchenSend': safe(function () {
+      var now = Date.now(), n = 0;
+      for (var i = 0; i < S.lines.length; i++) {
+        if (S.lines[i].status !== 'voided' && !lineIsSent(S.lines[i])) { S.lines[i].printed_at = now; n++; }
+      }
+      if (!n) { S.sheet = null; render(); return; }
+      audit('kitchen_send', S.order.id, null, null, { lines: n });
+      S.sheet = null;
+      return saveOrder().then(function () { render(); showToast(t('order.kitchenSent')); });
+    }); break;
     case 'openDiscount': openDiscountSheet(null); break;
     case 'openPayment': safe(openPayment); break;
-    case 'lineDiscount': S.sheet = null; openDiscountSheet(d.id); break;
+    case 'lineDiscount': (function () {
+      var ln = lineById(d.id);
+      withLineEdit(ln, function () { S.sheet = null; openDiscountSheet(d.id); });
+    })(); break;
     case 'guestKeypad': openKeypad({
       title: t('order.guestTitle'), kind: 'int', value: S.order ? num(S.order.guest_count) : 2, max: 2,
       onOk: function (v) {
@@ -137,7 +176,10 @@ function doAction(act, d) {
     case 'rcptImage': saveReceiptImage(); break;
 
     /* 마감 */
-    case 'closingPeriod': S.closing.period = d.p; safe(refreshClosing); break;
+    case 'closingPeriod':
+      if (d.p === 'today') { S.closing.period = d.p; safe(refreshClosing); break; }
+      requirePerm('sales.history', function () { S.closing.period = d.p; safe(refreshClosing); });
+      break;
     case 'closingTerminal': openKeypad({
       title: t('cl.terminalEnter'), kind: 'money', value: S.closing.terminal, max: 10,
       onOk: function (v) { S.closing.terminal = String(v); render(); }
@@ -158,8 +200,8 @@ function doAction(act, d) {
     case 'menuCat': S.menu.cat = d.id; S.menu.page = 0; render(); break;
     case 'menuPage': S.menu.page = Math.max(0, S.menu.page + num(d.d)); render(); break;
     case 'menuSoldout': safe(function () { toggleSoldOut(d.id); }); break;
-    case 'menuNew': openMenuEdit(null); break;
-    case 'menuEdit': openMenuEdit(d.id); break;
+    case 'menuNew': requirePerm('menu.manage', function () { openMenuEdit(null); }); break;
+    case 'menuEdit': requirePerm('menu.manage', function () { openMenuEdit(d.id); }); break;
     case 'mnCat': S.form.category_id = d.id; render(); break;
     case 'mnSoldoutToggle': S.form.sold_out = !S.form.sold_out; render(); break;
     case 'mnPriceKeypad': openKeypad({

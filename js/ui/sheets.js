@@ -210,7 +210,15 @@ function sheetCash() {
 }
 
 /* ---------- 주방 전표 ---------- */
-function kitchenTicketText() {
+function kitchenUnsentCount() {
+  var n = 0;
+  for (var i = 0; i < S.lines.length; i++) {
+    if (S.lines[i].status !== 'voided' && !lineIsSent(S.lines[i])) { n++; }
+  }
+  return n;
+}
+/* onlyNew: 아직 주방에 안 보낸 줄만 */
+function kitchenTicketText(onlyNew) {
   var o = S.order, d = new Date(), out = [];
   out.push('== ' + (o.table_no ? t('order.tableNo', { n: o.table_no }) : t('order.take')) + ' ==');
   out.push('#' + o.order_no + '  ' + hm(d));
@@ -218,6 +226,7 @@ function kitchenTicketText() {
   for (var i = 0; i < S.lines.length; i++) {
     var ln = S.lines[i];
     if (ln.status === 'voided') { continue; }
+    if (onlyNew && lineIsSent(ln)) { continue; }
     out.push(ln.qty + ' x ' + ((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)));
     var ops = ln.opts || [];
     for (var j = 0; j < ops.length; j++) {
@@ -230,10 +239,15 @@ function kitchenTicketText() {
 }
 function sheetKitchen() {
   var h = '<div class="ov"><div class="sheet" style="max-width:560px">';
-  h += sheetHead(t('order.kitchenTitle'));
-  h += '<div class="sheet-bd"><div class="rcpt">' + esc(kitchenTicketText()) + '</div>' +
+  var nNew = kitchenUnsentCount();
+  h += sheetHead(t('order.kitchenTitle') + (nNew ? ' · ' + t('order.kitchenNew', { n: nNew }) : ''));
+  h += '<div class="sheet-bd">';
+  if (!nNew) { h += '<div class="banner" style="margin-bottom:10px">' + esc(t('order.kitchenNone')) + '</div>'; }
+  h += '<div class="rcpt">' + esc(kitchenTicketText(nNew > 0)) + '</div>' +
     '<div class="tiny muted" style="margin-top:10px">' + esc(t('order.kitchenNote')) + '</div></div>';
-  h += '<div class="sheet-ft"><button class="btn main" data-act="sheetClose">' + esc(t('common.close')) + '</button></div>';
+  h += '<div class="sheet-ft"><button class="btn" data-act="sheetClose">' + esc(t('common.close')) + '</button><div class="grow"></div>';
+  if (nNew) { h += '<button class="btn main" data-act="kitchenSend">' + esc(t('order.kitchenSend')) + '</button>'; }
+  h += '</div>';
   h += '</div></div>';
   return h;
 }
@@ -297,6 +311,7 @@ function sheetStaffEdit() {
   h += '<input class="inp txt" id="stf_name" data-bind="name" value="' + esc(f.name || '') + '" style="width:100%">';
   h += '<div class="kptitle" style="margin-top:10px">' + esc(t('st.role')) + '</div><div class="chips" style="margin-top:0">';
   h += '<button class="chip' + (f.role === 'owner' ? ' on' : '') + '" data-act="stfRole" data-v="owner">' + esc(t('st.owner')) + '</button>';
+  h += '<button class="chip' + (f.role === 'manager' ? ' on' : '') + '" data-act="stfRole" data-v="manager">' + esc(t('st.manager')) + '</button>';
   h += '<button class="chip' + (f.role === 'staff' ? ' on' : '') + '" data-act="stfRole" data-v="staff">' + esc(t('st.staff')) + '</button>';
   h += '</div>';
   h += '<div class="kptitle" style="margin-top:10px">' + esc(t('st.pin')) + '</div>';
@@ -318,7 +333,7 @@ function sheetWelcome() {
   h += '<div style="font-size:19px;line-height:1.55">';
   h += '<div>' + esc(t('wel.sample')) + ': <b>' + esc(storeName()) + '</b></div>';
   h += esc(t('misc.testInfo'));
-  h += '<div style="margin-top:10px">' + esc(t('lk.hint', { a: '1234', b: '1111', c: '2222' })) + '</div>';
+  if (S.settings && S.settings.test_mode) { h += '<div style="margin-top:10px">' + esc(testPinHint()) + '</div>'; }
   h += '<div style="margin-top:10px" class="small muted">' + esc(t('wel.tip')) + '</div>';
   h += '</div></div>';
   h += '<div class="sheet-ft"><button class="btn main" data-act="welcomeStart">' + esc(t('wel.start')) + '</button></div>';
@@ -330,7 +345,7 @@ function sheetWelcome() {
 function sheetAdmin() {
   var s = S.staff || { name: '-', role: 'staff' };
   var h = '<div class="ov"><div class="sheet" style="max-width:560px">';
-  h += sheetHead(t('app.title') + ' · ' + staffLabel(s));
+  h += sheetHead(t('app.title') + ' · ' + staffLabel(s) + ' (' + roleLabel(s.role) + ')');
   h += '<div class="sheet-bd">';
   var items = [
     ['adminClosing', t('cl.title')],

@@ -13,7 +13,7 @@ function renderPin() {
   h += '</div>';
   if (p.err) { h += '<div class="banner warn" style="margin-top:10px">' + esc(p.err) + '</div>'; }
   if (S.settings && S.settings.test_mode) {
-    h += '<div class="tiny muted" style="margin-top:10px">' + esc(t('lk.hint', { a: '1234', b: '1111', c: '2222' })) + '</div>';
+    h += '<div class="tiny muted" style="margin-top:10px">' + esc(testPinHint()) + '</div>';
   }
   h += '<div class="kp">';
   var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'ok'];
@@ -70,14 +70,14 @@ function renderConfirm() {
 function renderLock() {
   var p = S.pin || { value: '', err: '' };
   var h = '<div class="ov center" style="background:rgba(17,24,39,.92)"><div class="sheet" style="max-width:480px">';
-  h += '<div class="sheet-hd"><div class="h">🔒 ' + esc(t('lk.title')) + '</div></div>';
+  h += '<div class="sheet-hd"><div class="h">🔒 ' + esc(S.staff ? t('lk.title') : t('lk.login')) + '</div></div>';
   h += '<div class="sheet-bd">';
   h += '<div class="pinbox">';
   for (var i = 0; i < 4; i++) { h += '<i class="' + (i < (p.value || '').length ? 'on' : '') + '"></i>'; }
   h += '</div>';
   if (p.err) { h += '<div class="banner warn" style="margin-top:10px">' + esc(p.err) + '</div>'; }
   if (S.settings && S.settings.test_mode) {
-    h += '<div class="tiny muted" style="margin-top:10px">' + esc(t('lk.hint', { a: '1234', b: '1111', c: '2222' })) + '</div>';
+    h += '<div class="tiny muted" style="margin-top:10px">' + esc(testPinHint()) + '</div>';
   }
   h += '<div class="kp">';
   var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'ok'];

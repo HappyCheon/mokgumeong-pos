@@ -2,12 +2,10 @@
 'use strict';
 
 /* ---------- PIN · 잠금 ---------- */
-function requireOwner(fn) {
-  if (S.staff && S.staff.role === 'owner') { fn(); return; }
-  askPin(t('act.ownerOnly'), 'owner', fn);
-}
+/* 권한 확인은 auth/permissions.js 의 requirePerm() 을 쓴다.
+   askPin(제목, 권한이름, cb): 그 권한을 가진 사람의 PIN을 받아 cb(그 사람) — 화면 주인은 바뀌지 않는다 */
 function askPin(title, mode, cb) {
-  S.pin = { title: title, mode: mode || 'owner', value: '', err: '', cb: cb };
+  S.pin = { title: title, mode: mode || 'settings', value: '', err: '', cb: cb };
   render();
 }
 function findStaffByPin(pin) {
@@ -25,8 +23,11 @@ function pinKeyPress(k) {
     if (k === 'ok') {
       var found = findStaffByPin(lk.value);
       if (!found) { lk.value = ''; lk.err = t('lk.wrong'); vibrate(); render(); return; }
-      S.staff = found;
+      var changed = !S.staff || S.staff.id !== found.id;
+      S.staff = found; S.screenActor = null;
       S.locked = false; S.pin = null; S.lastActivity = Date.now();
+      audit('login', found.id, null, null, { role: found.role });
+      if (changed && ADMIN_SCREENS.indexOf(S.screen) >= 0) { return goTables(); }
       render();
       return;
     }
@@ -43,12 +44,11 @@ function attemptPin() {
   var p = S.pin;
   var staff = findStaffByPin(p.value);
   if (!staff) { p.value = ''; p.err = t('lk.wrong'); vibrate(); render(); return; }
-  if (p.mode === 'owner' && staff.role !== 'owner') { p.value = ''; p.err = t('act.ownerOnly'); vibrate(); render(); return; }
-  S.staff = staff;
+  if (p.mode !== 'any' && !can(staff, p.mode)) { p.value = ''; p.err = t('auth.denied'); vibrate(); render(); return; }
   var cb = p.cb;
   S.pin = null;
   render();
-  if (cb) { cb(); }
+  if (cb) { cb(staff); }
 }
 function lockKeyPress(k) { pinKeyPress(k); }
 function unlockApp() {

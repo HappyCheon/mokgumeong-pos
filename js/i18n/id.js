@@ -99,7 +99,7 @@ I18N.id = {
     'se.langKo':'Korea','se.langId':'Indonesia','se.rId':'Indonesia','se.rKo':'Korea',
     'se.langChanged':'Bahasa layar diubah',
     'lk.title':'Layar terkunci','lk.pin':'Masukkan PIN','lk.unlock':'Buka','lk.wrong':'PIN tidak sesuai',
-    'lk.hint':'PIN versi uji — Pemilik {a} · Lina {b} · Sumi {c}','lk.pick':'Pilih karyawan',
+    'lk.hint':'PIN versi uji — Pemilik {a} · Manajer Dewi {d} · Lina {b} · Sumi {c}','lk.pick':'Pilih karyawan',
     'lk.locked':'Layar terkunci','lk.auto':'Terkunci otomatis setelah 3 menit',
     'lk.unlockedTip':'Tidak terkunci · ketuk untuk kunci layar','lk.lockedTip':'Terkunci','lk.lockBtn':'Kunci layar',
     'cf.title':'Konfirmasi','msg.db':'Penyimpanan tidak bisa dibuka. Periksa izin penyimpanan peramban.',
@@ -109,5 +109,12 @@ I18N.id = {
     'misc.lsWarn':'IndexedDB tidak tersedia, data disimpan di localStorage peramban ini.',
     'wel.sample':'Contoh toko','wel.tip':'Coba pesan → bayar → tutup kasir hanya dengan tombol besar. Pembayaran tidak terhubung ke bank sungguhan.','wel.start':'Mulai',
     'misc.memWarn':'Penyimpanan tidak tersedia. Data hanya bertahan selama layar ini terbuka.',
-    'misc.wd0':'Min','misc.wd1':'Sen','misc.wd2':'Sel','misc.wd3':'Rab','misc.wd4':'Kam','misc.wd5':'Jum','misc.wd6':'Sab'
+    'misc.wd0':'Min','misc.wd1':'Sen','misc.wd2':'Sel','misc.wd3':'Rab','misc.wd4':'Kam','misc.wd5':'Jum','misc.wd6':'Sab',
+    /* 2단계: 권한 · 로그인 · 주방 전송 */
+    'st.manager':'Manajer','auth.need':'Perlu PIN {r}','auth.or':' atau ',
+    'auth.denied':'PIN ini tidak punya izin untuk ini','lk.login':'Masuk · Masukkan PIN',
+    'order.sentAt':'Dikirim ke dapur {t}','order.unsent':'Belum dikirim','order.kitchenSend':'Kirim ke dapur',
+    'order.kitchenSent':'Pesanan dikirim ke dapur','order.kitchenNone':'Tidak ada menu baru. Di bawah ini semua pesanan.',
+    'order.kitchenNew':'Pesanan baru {n}','cl.doneNoBackup':'Tutup selesai. Hanya pemilik yang dapat mengunduh cadangan lengkap.',
+    'se.testMode':'Mode uji','se.testModeHint':'Jika aktif, petunjuk PIN bawaan tampil di layar masuk/kunci. Matikan saat operasional.'
 };

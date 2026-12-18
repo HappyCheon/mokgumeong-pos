@@ -99,7 +99,7 @@ I18N.ko = {
     'se.langKo':'한국어','se.langId':'인도네시아어','se.rId':'인도네시아어','se.rKo':'한국어',
     'se.langChanged':'화면 언어를 바꿨습니다',
     'lk.title':'화면 잠금','lk.pin':'PIN 입력','lk.unlock':'해제','lk.wrong':'PIN이 맞지 않습니다',
-    'lk.hint':'테스트판 기본 PIN — 사장 {a} · 리나 {b} · 수미 {c}','lk.pick':'직원을 고르세요',
+    'lk.hint':'테스트판 기본 PIN — 사장 {a} · 점장 데위 {d} · 리나 {b} · 수미 {c}','lk.pick':'직원을 고르세요',
     'lk.locked':'화면이 잠겼습니다','lk.auto':'3분 무입력으로 잠겼습니다',
     'lk.unlockedTip':'해제 상태 · 눌러서 화면 잠금','lk.lockedTip':'잠금 상태','lk.lockBtn':'화면 잠금',
     'cf.title':'확인','msg.db':'저장소를 열 수 없습니다. 브라우저 저장이 허용되어 있는지 확인하세요.',
@@ -109,5 +109,12 @@ I18N.ko = {
     'misc.lsWarn':'이 파일은 IndexedDB를 쓸 수 없어 브라우저 저장소(localStorage)에 저장합니다. 데이터는 이 기기에 남습니다.',
     'wel.sample':'샘플 매장','wel.tip':'화면의 큰 버튼만 눌러 주문 → 결제 → 마감까지 해 보세요. 결제는 실제 카드사와 연결되지 않습니다.','wel.start':'시작',
     'misc.memWarn':'저장소를 쓸 수 없습니다. 이번 화면에서만 데이터가 유지됩니다. 크롬에서 열거나 홈 화면에 추가해 주세요.',
-    'misc.wd0':'일','misc.wd1':'월','misc.wd2':'화','misc.wd3':'수','misc.wd4':'목','misc.wd5':'금','misc.wd6':'토'
+    'misc.wd0':'일','misc.wd1':'월','misc.wd2':'화','misc.wd3':'수','misc.wd4':'목','misc.wd5':'금','misc.wd6':'토',
+    /* 2단계: 권한 · 로그인 · 주방 전송 */
+    'st.manager':'점장','auth.need':'{r} PIN이 필요합니다','auth.or':' 또는 ',
+    'auth.denied':'이 PIN으로는 할 수 없는 일입니다','lk.login':'로그인 · PIN 입력',
+    'order.sentAt':'주방 전송 {t}','order.unsent':'전송 전','order.kitchenSend':'주방 전송',
+    'order.kitchenSent':'주방으로 전송했습니다','order.kitchenNone':'새로 보낼 메뉴가 없습니다. 아래는 전체 주문입니다.',
+    'order.kitchenNew':'새 주문 {n}개','cl.doneNoBackup':'마감했습니다. 전체 백업 파일은 사장만 내려받을 수 있습니다.',
+    'se.testMode':'테스트 모드','se.testModeHint':'켜면 로그인 · 잠금 화면에 기본 PIN 안내가 보입니다. 실제 영업 때는 끕니다.'
 };

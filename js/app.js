@@ -15,10 +15,20 @@ function startTimers() {
     }
     if (S.settings && !S.locked && num(S.settings.idle_lock_seconds) > 0) {
       if (Date.now() - S.lastActivity > num(S.settings.idle_lock_seconds) * 1000) {
-        S.locked = true; S.pin = null; render();
+        lockScreen();
       }
     }
   }, 5000);
+}
+
+/* 테스트판: 점장 역할이 생기기 전에 만든 데이터에는 샘플 점장(데위 · 3333)을 넣어 준다 */
+function ensureSampleManager() {
+  if (!S.settings || !S.settings.test_mode) { return Promise.resolve(); }
+  for (var i = 0; i < S.staffList.length; i++) {
+    if (S.staffList[i].role === 'manager' || S.staffList[i].id === 's_mgr') { return Promise.resolve(); }
+  }
+  return dbPut('staff', { id: 's_mgr', name: '데위', role: 'manager', pin_hash: pinHash('3333'),
+    discount_limit_bp: 500, active: true, failed_pin_count: 0, locked_until: 0 }).then(loadCatalog);
 }
 
 function touchActivity() { S.lastActivity = Date.now(); }
@@ -37,11 +47,10 @@ function boot() {
     syncDocLang();
     return loadCatalog();
   }).then(function () {
-    if (!S.staff) {
-      for (var i = 0; i < S.staffList.length; i++) {
-        if (S.staffList[i].role === 'owner' && S.staffList[i].active !== false) { S.staff = S.staffList[i]; break; }
-      }
-    }
+    /* 켤 때는 아무도 로그인하지 않은 상태: PIN을 넣은 사람의 권한으로 시작한다 */
+    S.staff = null; S.screenActor = null; S.locked = true; S.pin = null;
+    return ensureSampleManager();
+  }).then(function () {
     var d = new Date();
     S.clock = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     return refreshTables();

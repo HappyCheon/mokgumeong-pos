@@ -11,7 +11,7 @@ function renderStaff() {
     if (s.active === false) { continue; }
     h += '<div class="mrow">';
     h += '<div class="nm">' + esc(staffLabel(s)) + '<div class="s">' +
-      esc(s.role === 'owner' ? t('st.owner') : t('st.staff')) + ' · ' + esc(t('st.limit')) + ' ' + (num(s.discount_limit_bp) / 100) + '%</div></div>';
+      esc(roleLabel(s.role)) + ' · ' + esc(t('st.limit')) + ' ' + (num(s.discount_limit_bp) / 100) + '%</div></div>';
     h += '<div class="p mono">●●●●</div>';
     h += '<button class="btn sm" data-act="staffEdit" data-id="' + esc(s.id) + '">' + esc(t('common.edit')) + '</button>';
     h += '</div>';

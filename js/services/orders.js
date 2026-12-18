@@ -54,7 +54,7 @@ function loadOrder(id) {
           id: r.id, menu_item_id: r.menu_item_id, name_ko: r.name_ko, name_id: r.name_id,
           unit_price: num(r.unit_price_snapshot), qty: num(r.qty), opts: ops,
           line_discount: num(r.line_discount), note: r.note || '', status: r.status || 'ordered',
-          sort_order: num(r.sort_order)
+          sort_order: num(r.sort_order), printed_at: r.printed_at || null
         });
       }
       recompute();
@@ -127,7 +127,7 @@ function pushLine(line) {
   /* 같은 메뉴 + 같은 옵션 + 같은 메모면 수량만 올린다 */
   for (var i = 0; i < S.lines.length; i++) {
     var a = S.lines[i];
-    if (a.status === 'voided') { continue; }
+    if (a.status === 'voided' || lineIsSent(a)) { continue; }   /* 주방에 보낸 줄에는 합치지 않는다 */
     if (a.menu_item_id === line.menu_item_id && !num(a.line_discount) && !num(line.line_discount) &&
       (a.note || '') === (line.note || '') && sameOptions(a.opts, line.opts)) {
       a.qty += num(line.qty);

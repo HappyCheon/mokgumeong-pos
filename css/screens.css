@@ -43,6 +43,11 @@
 .line .nm .t{font-weight:750;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .line .nm .o{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .line .lt{min-width:84px;text-align:right;font-weight:800;font-size:17px;}
+/* 주방 전송 상태: 전송 전(직접 수정) · 전송됨(점장·사장 승인) */
+.line .ks{font-size:12px;font-weight:700;margin-top:2px;}
+.line .ks.uns{color:#92400e;}
+.line .ks.snt{color:#1d4ed8;}
+.qbtn.lk{opacity:.45;}
 .qbtn{width:48px;height:48px;flex:0 0 48px;border-radius:10px;border:1px solid var(--line);
   background:#f8fafc;font-size:24px;font-weight:800;line-height:1;font-family:inherit;cursor:pointer;}
 .qbtn:active{background:#e2e8f0;}

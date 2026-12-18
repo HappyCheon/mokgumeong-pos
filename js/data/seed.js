@@ -109,6 +109,7 @@ function sampleData() {
 
   var staff = [
     { id: 's_owner', name: '사장', role: 'owner', pin: '1234', discount_limit_bp: 10000, active: true },
+    { id: 's_mgr', name: '데위', role: 'manager', pin: '3333', discount_limit_bp: 500, active: true },
     { id: 's_lina', name: '리나', role: 'staff', pin: '1111', discount_limit_bp: 500, active: true },
     { id: 's_sumi', name: '수미', role: 'staff', pin: '2222', discount_limit_bp: 500, active: true }
   ];

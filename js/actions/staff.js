@@ -24,6 +24,14 @@ function staffSave() {
     row = null;
     for (var i = 0; i < S.staffList.length; i++) { if (S.staffList[i].id === sh.staffId) { row = S.staffList[i]; } }
     if (!row) { return; }
+    if (row.role === 'owner' && f.role !== 'owner') {
+      /* 사장이 한 명도 없으면 설정 · 직원 관리를 아무도 못 연다 */
+      var owners = 0;
+      for (var k = 0; k < S.staffList.length; k++) {
+        if (S.staffList[k].role === 'owner' && S.staffList[k].active !== false) { owners++; }
+      }
+      if (owners <= 1) { showToast(t('st.lastOwner')); return; }
+    }
     row.name = f.name; row.role = f.role; row.discount_limit_bp = num(f.discount_limit_bp);
     if (f.pin && f.pin.length === 4) { row.pin_hash = pinHash(f.pin); }
   }

@@ -9,6 +9,7 @@ var S = {
   settings: null,
   staffList: [],
   staff: null,
+  screenActor: null,   /* 승인으로 연 관리 화면에서 일하는 사람 (auth/permissions.js) */
   categories: [],
   items: [],
   order: null,

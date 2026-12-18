@@ -32,7 +32,7 @@ function applyDiscount() {
   var pctBp = sh.mode === 'percent' ? value : Math.round(num(sh.value) / Math.max(1, base) * 10000);
   var amt = discountAmount({ type: sh.mode === 'percent' ? 'percent' : 'amount', value: value }, base);
   var limit = num(S.settings.discount_limit_bp);
-  var apply = function () {
+  var apply = function (approver) {
     if (sh.target === 'line') {
       var ln = lineById(sh.lineId);
       if (ln) { ln.line_discount = amt; ln.discount_reason = sh.reason; }
@@ -42,7 +42,7 @@ function applyDiscount() {
     var drow = {
       id: uuid(), order_id: S.order.id, order_item_id: sh.target === 'line' ? sh.lineId : null,
       type: sh.mode === 'percent' ? 'percent' : 'amount', value: value, amount: amt,
-      reason: sh.reason, approved_by: S.staff ? S.staff.id : '', created_at: Date.now()
+      reason: sh.reason, approved_by: approver ? approver.id : (S.staff ? S.staff.id : ''), created_at: Date.now()
     };
     dbPut('discounts', drow);
     audit('discount', S.order.id, null, drow);
@@ -52,7 +52,7 @@ function applyDiscount() {
     showToast(t('disc.done'));
   };
   if (pctBp > limit) {
-    askPin(t('disc.limit'), 'owner', apply);
+    requirePerm('discount.overLimit', apply, { title: t('disc.limit') });
   } else {
     apply();
   }

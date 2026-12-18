@@ -77,12 +77,14 @@ function renderOrder() {
   for (i = 0; i < S.lines.length; i++) {
     var ln = S.lines[i];
     if (ln.status === 'voided') { continue; }
-    h += '<div class="line' + (S.cartNew && ln.id === S.cartNew ? ' new' : '') + '" data-line="' + esc(ln.id) + '">' +
+    var sent = lineIsSent(ln);
+    h += '<div class="line' + (S.cartNew && ln.id === S.cartNew ? ' new' : '') + (sent ? ' sent' : '') + '" data-line="' + esc(ln.id) + '">' +
       '<div class="nm" data-act="lineOpen" data-id="' + esc(ln.id) + '">' +
       '<div class="t">' + esc((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)) + '</div>' +
       (lineOptionText(ln) ? '<div class="o">' + esc(lineOptionText(ln)) + '</div>' : '') +
+      '<div class="ks ' + (sent ? 'snt' : 'uns') + '">' + esc(sent ? t('order.sentAt', { t: hm(ln.printed_at) }) : t('order.unsent')) + '</div>' +
       '</div>' +
-      '<button class="qbtn" data-act="lineDec" data-id="' + esc(ln.id) + '">−</button>' +
+      '<button class="qbtn' + (sent ? ' lk' : '') + '" data-act="lineDec" data-id="' + esc(ln.id) + '">−</button>' +
       '<div class="qn">' + ln.qty + '</div>' +
       '<button class="qbtn" data-act="lineInc" data-id="' + esc(ln.id) + '">+</button>' +
       '<div class="lt">' + fmtNum(lineTotal(ln)) + '</div>' +

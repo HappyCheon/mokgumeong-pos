@@ -61,6 +61,8 @@ function renderSettings() {
   h += '</div>';
 
   h += '<div class="setsec"><h3>' + esc(t('se.test')) + '</h3>';
+  h += '<div class="setrow"><label>' + esc(t('se.testMode')) + '<div class="hint">' + esc(t('se.testModeHint')) + '</div></label>' +
+    '<button class="sw ' + (st.test_mode ? 'on' : '') + '" data-act="toggleSetting" data-k="test_mode">' + (st.test_mode ? 'ON' : 'OFF') + '</button></div>';
   h += '<div class="setrow"><label>APP</label><div class="small muted">' + esc(APP_VERSION) + '</div></div>';
   h += '<div class="setrow"><label>DB</label><div class="small muted">' + esc(DB_NAME) + ' v' + DB_VER + '</div></div>';
   h += '<div class="setrow"><label>' + esc(t('test.badge')) + '</label><div class="small muted">' + esc(t('misc.testInfo')) + '</div></div>';

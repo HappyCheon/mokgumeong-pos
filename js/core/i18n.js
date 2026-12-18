@@ -32,7 +32,7 @@ function storeName() {
   return st.store_name || st.store_name_id || '';
 }
 /* 샘플 직원 이름: 인도네시아어 화면에서는 익숙한 표기로 */
-var STAFF_NAME_ID = { '사장': 'Pemilik', '리나': 'Lina', '수미': 'Sumi' };
+var STAFF_NAME_ID = { '사장': 'Pemilik', '데위': 'Dewi', '리나': 'Lina', '수미': 'Sumi' };
 function staffDisplayName(s, lang) {
   if (!s) { return ''; }
   lang = lang || LANG;

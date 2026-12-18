@@ -66,11 +66,11 @@ function removeLine(id) {
 
 function voidOrder() {
   if (!S.order) { return; }
-  requireOwner(function () {
+  requirePerm('order.void', function (approver) {
     askConfirm(t('order.voidTitle'), t('order.voidMsg'), t('common.yes'), function () {
       S.order.status = 'voided';
       S.order.closed_at = Date.now();
-      audit('void_order', S.order.id, null, null);
+      audit('void_order', S.order.id, null, null, { by: approver.id });
       for (var i = 0; i < S.lines.length; i++) { S.lines[i].status = 'voided'; S.lines[i].void_reason = 'void_order'; }
       dbPut('orders', S.order).then(replaceLines).then(function () {
         showToast(t('order.voidDone'));

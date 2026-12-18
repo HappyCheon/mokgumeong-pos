@@ -69,7 +69,7 @@ function renderHeader() {
     h += '<div class="who" id="saveState">' + esc(S.savedMsg || t('order.saved')) + '</div>';
   }
   h += '<span class="badge">' + esc(t('test.badge')) + '</span>';
-  h += '<span class="who">' + esc(S.staff ? staffLabel(S.staff) : '-') + '</span>';
+  h += '<span class="who">' + esc(S.staff ? (staffLabel(S.staff) === roleLabel(S.staff.role) ? staffLabel(S.staff) : staffLabel(S.staff) + ' · ' + roleLabel(S.staff.role)) : '-') + '</span>';
   h += '<span class="clock" id="clock">' + esc(S.clock) + '</span>';
   /* 자물쇠 상태: 해제(열림) = 🔓, 잠금(보호) = 🔒 */
   var lockTip = S.locked ? t('lk.lockedTip') : t('lk.unlockedTip');
