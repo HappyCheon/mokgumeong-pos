@@ -26,7 +26,7 @@ function doAction(act, d) {
   switch (act) {
     /* 공통 */
     case 'navBack':
-      if (S.screen === 'payment') { S.screen = 'order'; S.pay = { charge: 0, intent: null, approval: '', msg: '' }; render(); }
+      if (S.screen === 'payment') { S.screen = 'order'; S.pay = newPayState(S.lastPayMethod); render(); }
       else if (S.screen === 'receipt') { safe(goTables); }
       else if (S.screen === 'order') { safe(function () { return saveOrder().then(goTables); }); }
       else { safe(goTables); }
@@ -49,7 +49,24 @@ function doAction(act, d) {
     case 'adminMenu': S.sheet = null; requirePerm('menu.soldout', function () { S.screen = 'menu'; S.menu.page = 0; render(); }, { screen: true }); break;
     case 'adminStaff': S.sheet = null; requirePerm('staff.manage', function () { S.screen = 'staff'; render(); }, { screen: true }); break;
     case 'adminSettings': S.sheet = null; requirePerm('settings', function () { S.screen = 'settings'; render(); }, { screen: true }); break;
+    case 'adminPurchase': S.sheet = null; requirePerm('purchase.entry', function () { safe(openPurchase); }, { screen: true }); break;
+    case 'adminBackup': S.sheet = null; requirePerm('backup', function () { safe(openBackupScreen); }, { screen: true }); break;
     case 'adminClose': S.sheet = null; render(); break;
+
+    /* 재료 매입 */
+    case 'puTab': safe(function () { return puTab(d.k); }); break;
+    case 'puPeriod': safe(function () { return puPeriod(d.p); }); break;
+    case 'puPay': if (S.purchase.draft) { S.purchase.draft.pay_method = d.k; render(); } break;
+    case 'puSave': safe(savePurchase); break;
+    case 'puEdit': safe(function () { return puEdit(d.id); }); break;
+    case 'puCancelEdit': S.purchase.draft = newPurchaseDraft(); render(); break;
+    case 'puVoid': safe(function () { return voidPurchase(d.id); }); break;
+    case 'puPhotoPick': (function () { var f = document.getElementById('puPhotoFile'); if (f) { f.click(); } })(); break;
+    case 'puPhotoClear': S.purchase.draft.photo = ''; render(); break;
+    case 'puPhotoView': safe(function () { return puPhotoView(d.id, d.v); }); break;
+    case 'puMasterAdd': safe(function () { return puMasterAdd(d.k); }); break;
+    case 'puMasterActive': safe(function () { return puMasterActive(d.k, d.id); }); break;
+    case 'puCsv': safe(purchaseCsv); break;
 
     /* 테이블 */
     case 'openTable': safe(function () { return openTable(num(d.n)); }); break;
@@ -154,14 +171,18 @@ function doAction(act, d) {
     case 'payCopy': safe(copyAmount); break;
     case 'paySend': safe(paySend); break;
     case 'payApprovalKeypad': openKeypad({
-      title: t('pay.approval'), kind: 'code', value: S.pay.approval, max: 8,
+      title: t(PAY_METHOD[S.pay.method] && PAY_METHOD[S.pay.method].ref ? PAY_METHOD[S.pay.method].ref : 'pay.approval'),
+      kind: 'code', value: S.pay.approval, max: 12,
       onOk: function (v) { S.pay.approval = (v && v !== '0') ? String(v) : ''; render(); }
     }); break;
     case 'payDecline': safe(function () { resolveIntent('declined', t('pay.declinedLog')); }); break;
     case 'payCanceled': safe(function () { resolveIntent('canceled', t('pay.canceledLog')); }); break;
     case 'payTimeout': safe(function () { resolveIntent('timeout', t('pay.timeoutLog')); }); break;
     case 'payApprove': safe(payApprove); break;
-    case 'payLater': S.screen = 'order'; S.cartOpen = false; S.pay = { charge: 0, intent: null, approval: '', msg: '' }; render(); break;
+    case 'payMethod': payPickMethod(d.k); break;
+    case 'payTerminal': payPickTerminal(d.id); break;
+    case 'paySplitN': paySplitParts(d.n); break;
+    case 'payLater': S.screen = 'order'; S.cartOpen = false; S.pay = newPayState(S.lastPayMethod); render(); break;
     case 'paySplitKeypad': openKeypad({
       title: t('pay.split'), kind: 'money', value: curCharge(), max: 9,
       onOk: function (v) { S.pay.charge = Math.min(num(v), remaining()); render(); }
@@ -180,9 +201,9 @@ function doAction(act, d) {
       if (d.p === 'today') { S.closing.period = d.p; safe(refreshClosing); break; }
       requirePerm('sales.history', function () { S.closing.period = d.p; safe(refreshClosing); });
       break;
-    case 'closingTerminal': openKeypad({
-      title: t('cl.terminalEnter'), kind: 'money', value: S.closing.terminal, max: 10,
-      onOk: function (v) { S.closing.terminal = String(v); render(); }
+    case 'closingRecon': openKeypad({
+      title: t('cl.reconEnter', { name: reconRowName(reconRow(d.k)) }), kind: 'money', value: S.closing.recon[d.k] || '', max: 10,
+      onOk: function (v) { S.closing.recon[d.k] = String(v); render(); }
     }); break;
     case 'closingFloat': openKeypad({
       title: t('cl.floatEnter'), kind: 'money', value: S.closing.float, max: 10,
@@ -246,12 +267,32 @@ function doAction(act, d) {
     /* 설정 */
     case 'toggleSetting': safe(function () { toggleSetting(d.k); }); break;
     case 'settingsSave': safe(settingsSave); break;
-    case 'backupExport': safe(function () { exportBackup(); }); break;
+    case 'termAdd': safe(termAdd); break;
+    case 'cloudSignIn': safe(cloudSignInAction); break;
+    case 'cloudSignOut': cloudSignOut(); audit('cloud_signout', '', null, null); render(); break;
+    case 'cloudCheck': safe(cloudCheckAction); break;
+    case 'cloudSyncNow': safe(function () { return cloudSyncAction(false); }); break;
+    case 'cloudSyncAll': safe(function () { return cloudSyncAction(true); }); break;
+    case 'cloudToggle': safe(cloudToggleAction); break;
+    case 'qrInbox': S.sheet = { type: 'qrInbox' }; render(); safe(qrRefresh); break;
+    case 'qrAccept': safe(function () { return qrAccept(d.id); }); break;
+    case 'qrReject': safe(function () { return qrReject(d.id, d.k); }); break;
+    case 'qrCallDone': safe(function () { return qrCallDone(d.id); }); break;
+    case 'qrToggle': requirePerm('settings', function () { safe(function () { return qrToggleAction(d.k); }); }); break;
+    case 'qrRegen': requirePerm('settings', function () {
+      askConfirm(t('qr.regen'), t('qr.regenMsg', { n: d.n }), t('qr.regen'), function () { safe(function () { return qrRegenToken(num(d.n)); }); });
+    }); break;
+    case 'qrPrint': safe(qrPrintAction); break;
+    case 'termMethod': safe(function () { return termMethod(d.i, d.k); }); break;
+    case 'termActive': safe(function () { return termActive(d.i); }); break;
+    case 'termDel': termDel(d.i); break;
+    case 'backupExport': openBackupExport(); break;
+    case 'backupPassOk': safe(backupPassOk); break;
+    case 'taxMonth': S.backup.taxBack = num(d.n); safe(refreshTaxPreview); break;
+    case 'taxExport': safe(taxExport); break;
     case 'resetData': safe(function () {
       askConfirm(t('se.reset'), t('se.resetConfirm'), t('common.yes'), function () {
-        var names = ['settings', 'categories', 'menu_items', 'option_groups', 'options', 'orders',
-          'order_items', 'order_item_options', 'payment_intents', 'payments', 'discounts',
-          'daily_closings', 'staff', 'audit_log', 'counters'];
+        var names = storeNames();
         var jobs = [];
         for (var i = 0; i < names.length; i++) { jobs.push(dbClear(names[i])); }
         Promise.all(jobs).then(function () { return seedAll(); }).then(function () {

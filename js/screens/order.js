@@ -34,6 +34,41 @@ function lineOptionText(line) {
   return a.join(' · ');
 }
 
+/* 카테고리별 판매 중 메뉴 수 */
+function catItemCount(catId) {
+  var n = 0;
+  for (var i = 0; i < S.items.length; i++) {
+    if (S.items[i].active === false) { continue; }
+    if (catId === 'all' || S.items[i].category_id === catId) { n++; }
+  }
+  return n;
+}
+function itemHasOptions(id) {
+  var gl = groupsOf(id);
+  for (var i = 0; i < gl.length; i++) { if (gl[i].opts.length) { return true; } }
+  return false;
+}
+/* 검색어: 한국어 · 인도네시아어 이름 어느 쪽이든 (검색 중에는 카테고리와 상관없이 전체에서 찾는다) */
+function menuMatches(it) {
+  var q = String(S.menuQuery || '').trim().toLowerCase();
+  if (!q) { return S.activeCat === 'all' || it.category_id === S.activeCat; }
+  return String(it.name_ko || '').toLowerCase().indexOf(q) >= 0 || String(it.name_id || '').toLowerCase().indexOf(q) >= 0;
+}
+function renderMenuGrid() {
+  var h = '', n = 0;
+  for (var i = 0; i < S.items.length; i++) {
+    var it = S.items[i];
+    if (it.active === false || !menuMatches(it)) { continue; }
+    n++;
+    var tag = it.sold_out ? t('order.sold') : (itemHasOptions(it.id) ? t('opt.title') : '');
+    h += '<button class="mcard' + (it.sold_out ? ' sold' : '') + '" data-act="addItem" data-id="' + esc(it.id) + '">' +
+      '<div><div class="nm">' + esc(itemName(it)) + '</div><div class="en">' + esc(itemSub(it)) + '</div></div>' +
+      '<div class="foot"><span class="price">' + fmtNum(it.price) + '</span><span class="tag">' + esc(tag) + '</span></div></button>';
+  }
+  if (!n) { h += '<div class="empty" style="grid-column:1/-1">' + esc(t('order.searchNone')) + '</div>'; }
+  return h;
+}
+
 function renderOrder() {
   if (!S.order) { return '<div class="empty">…</div>'; }
   var h = '', i, it, c;
@@ -44,24 +79,20 @@ function renderOrder() {
   h += '<div id="orderWrap">';
 
   /* 좌측 카테고리 탭 */
-  h += '<div class="rail">';
+  h += '<div class="rail" role="tablist" aria-label="' + esc(t('mn.cat')) + '">';
   for (i = 0; i < cats.length; i++) {
     c = cats[i];
-    h += '<button class="tab' + (S.activeCat === c.id ? ' on' : '') + '" data-act="setCat" data-id="' + esc(c.id) + '">' + esc(catName(c)) + '</button>';
+    h += '<button class="tab' + (S.activeCat === c.id ? ' on' : '') + '" data-act="setCat" data-id="' + esc(c.id) + '">' +
+      '<span>' + esc(catName(c)) + '</span><span class="cnt">' + catItemCount(c.id) + '</span></button>';
   }
   h += '</div>';
 
-  /* 메뉴 */
-  h += '<div id="menuPane"><div id="menuGrid">';
-  for (i = 0; i < S.items.length; i++) {
-    it = S.items[i];
-    if (it.active === false) { continue; }
-    if (S.activeCat !== 'all' && it.category_id !== S.activeCat) { continue; }
-    h += '<button class="mcard' + (it.sold_out ? ' sold' : '') + '" data-act="addItem" data-id="' + esc(it.id) + '">' +
-      '<div><div class="nm">' + esc(itemName(it)) + '</div><div class="en">' + esc(itemSub(it)) + '</div></div>' +
-      '<div class="price">' + (it.sold_out ? esc(t('order.sold')) : fmtNum(it.price)) + '</div></button>';
-  }
-  h += '</div></div>';
+  /* 메뉴: 검색 + 격자 */
+  h += '<div id="menuPane">';
+  h += '<label class="msearch"><span aria-hidden="true">⌕</span>' +
+    '<input id="menuSearch" type="search" autocomplete="off" placeholder="' + esc(t('order.searchPh')) + '" value="' + esc(S.menuQuery || '') + '">' +
+    '<span class="kbd">F2</span></label>';
+  h += '<div id="menuGrid">' + renderMenuGrid() + '</div></div>';
 
   /* 장바구니 */
   h += '<div id="cartPane">';
@@ -80,7 +111,7 @@ function renderOrder() {
     var sent = lineIsSent(ln);
     h += '<div class="line' + (S.cartNew && ln.id === S.cartNew ? ' new' : '') + (sent ? ' sent' : '') + '" data-line="' + esc(ln.id) + '">' +
       '<div class="nm" data-act="lineOpen" data-id="' + esc(ln.id) + '">' +
-      '<div class="t">' + esc((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)) + '</div>' +
+      '<div class="t">' + (ln.source === 'qr' ? '<span class="qrtag">QR</span>' : '') + esc((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)) + '</div>' +
       (lineOptionText(ln) ? '<div class="o">' + esc(lineOptionText(ln)) + '</div>' : '') +
       '<div class="ks ' + (sent ? 'snt' : 'uns') + '">' + esc(sent ? t('order.sentAt', { t: hm(ln.printed_at) }) : t('order.unsent')) + '</div>' +
       '</div>' +

@@ -1,4 +1,4 @@
-/* PIN · 잠금 · 확인 · 백업 복원 */
+/* PIN · 잠금 · 확인 */
 'use strict';
 
 /* ---------- PIN · 잠금 ---------- */
@@ -27,6 +27,7 @@ function pinKeyPress(k) {
       S.staff = found; S.screenActor = null;
       S.locked = false; S.pin = null; S.lastActivity = Date.now();
       audit('login', found.id, null, null, { role: found.role });
+      remindBackup(found);
       if (changed && ADMIN_SCREENS.indexOf(S.screen) >= 0) { return goTables(); }
       render();
       return;
@@ -63,29 +64,3 @@ function askConfirm(title, msg, okLabel, fn) {
   render();
 }
 
-/* 파일 복원 */
-function handleRestoreFile(file) {
-  if (!file) { return; }
-  importBackup(file).then(function (data) {
-    askConfirm(t('se.restore'), t('se.restoreConfirm'), t('common.yes'), function () {
-      var names = ['settings', 'categories', 'menu_items', 'option_groups', 'options', 'orders',
-        'order_items', 'order_item_options', 'payment_intents', 'payments', 'discounts',
-        'daily_closings', 'staff', 'audit_log', 'counters'];
-      var jobs = [];
-      for (var i = 0; i < names.length; i++) { jobs.push(dbClear(names[i])); }
-      Promise.all(jobs).then(function () {
-        var puts = [];
-        for (var j = 0; j < names.length; j++) {
-          var rows = data[names[j]] || [];
-          for (var k = 0; k < rows.length; k++) { puts.push(dbPut(names[j], rows[k])); }
-        }
-        return Promise.all(puts);
-      }).then(function () {
-        showToast(t('se.restored'));
-        setTimeout(function () { location.reload(); }, 900);
-      });
-    });
-  }).catch(function () {
-    showToast(t('se.badFile'));
-  });
-}

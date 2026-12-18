@@ -48,7 +48,7 @@ function renderKeypad() {
     h += '<button data-act="kpKey" data-k="' + keys[i] + '">' + keys[i] + '</button>';
   }
   h += '<button class="fn" data-act="kpKey" data-k="clear">' + esc(t('common.clear')) + '</button>';
-  h += '<button class="fn" data-act="kpOk" style="grid-column:span 2;background:#15803d;color:#fff;border-color:#15803d">' + esc(t('common.ok')) + '</button>';
+  h += '<button class="fn ok" data-act="kpOk">' + esc(t('common.ok')) + '</button>';
   h += '</div>';
   h += '</div></div></div>';
   return h;

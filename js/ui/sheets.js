@@ -349,8 +349,10 @@ function sheetAdmin() {
   h += '<div class="sheet-bd">';
   var items = [
     ['adminClosing', t('cl.title')],
+    ['adminPurchase', t('pu.title')],
     ['adminMenu', t('mn.title')],
     ['adminStaff', t('st.title')],
+    ['adminBackup', t('bk.title')],
     ['adminSettings', t('se.title')]
   ];
   for (var i = 0; i < items.length; i++) {

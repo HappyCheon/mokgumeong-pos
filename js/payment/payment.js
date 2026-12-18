@@ -1,4 +1,4 @@
-/* 결제 처리 (현금 · 카드) */
+/* 결제 처리 (현금 · 카드 · QRIS). 수단·단말 목록은 payment/methods.js */
 'use strict';
 
 /* ============================================================
@@ -20,7 +20,7 @@ function openPayment() {
   return dbByIndex('payments', 'order_id', S.order.id).then(function (pays) {
     S.payments = pays;
     S.paidTotal = paidTotalOf(pays);
-    S.pay = { charge: 0, intent: null, approval: '', msg: '', busy: false };
+    S.pay = newPayState(S.lastPayMethod);
     S.screen = 'payment';
     S.cartOpen = false;
     render();
@@ -36,7 +36,7 @@ function ensureIntent(status) {
     var no = list.length + 1;
     var intent = {
       id: S.order.order_no + '#' + no, order_id: S.order.id, amount: curCharge(),
-      terminal_id: S.settings.card_terminal_name, mode: 'manual', status: status || 'requested',
+      method: S.pay.method, terminal_id: S.pay.terminal || '', mode: 'manual', status: status || 'requested',
       attempt_no: no, sent_at: Date.now(), resolved_at: (status === 'approved' ? Date.now() : null),
       request_id: null
     };
@@ -58,21 +58,25 @@ function afterPayment() {
         return refreshTables();
       });
     }
-    S.pay.charge = 0; S.pay.intent = null; S.pay.approval = ''; S.pay.msg = '';
+    S.pay = newPayState(S.pay.method);
     showToast(t('pay.done') + ' · ' + t('pay.remaining', { amt: money(remaining()) }));
     return true;
   });
 }
 
-function completeCardPayment() {
+/* 카드 · QRIS: 고른 은행 단말에서 결제한 뒤 승인번호(참조번호)를 기록한다 */
+function completeTerminalPayment() {
   var charge = curCharge();
+  var method = S.pay.method;
+  var tm = terminalById(S.pay.terminal);
   return ensureIntent('approved').then(function (intent) {
     return dbByIndex('payments', 'intent_id', intent.id).then(function (list) {
       if (list.length) { showToast(t('pay.dup')); return false; }
       var p = {
-        id: uuid(), order_id: S.order.id, intent_id: intent.id, method: 'card', amount: charge,
+        id: uuid(), order_id: S.order.id, intent_id: intent.id, method: method, amount: charge,
         status: 'approved', approval_no: S.pay.approval || '', response_code: '', response_text: '',
-        is_manual: true, terminal_id: S.settings.card_terminal_name, batch_no: '',
+        is_manual: true, provider: tm ? (tm.provider || 'manual') : 'manual',
+        terminal_id: tm ? tm.id : '', bank: tm ? tm.bank : '', batch_no: '',
         paid_at: Date.now(), staff_id: S.staff ? S.staff.id : '', note: ''
       };
       return dbPut('payments', p).then(function () {
@@ -94,7 +98,7 @@ function completeCashPayment() {
       var p = {
         id: uuid(), order_id: S.order.id, intent_id: intent.id, method: 'cash', amount: charge,
         status: 'approved', approval_no: '', response_code: '', response_text: '',
-        is_manual: true, terminal_id: '', batch_no: '', paid_at: Date.now(),
+        is_manual: true, provider: 'manual', terminal_id: '', bank: '', batch_no: '', paid_at: Date.now(),
         staff_id: S.staff ? S.staff.id : '', note: 'recv=' + recv + ' change=' + (recv - charge)
       };
       return dbPut('payments', p).then(function () {

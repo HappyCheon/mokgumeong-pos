@@ -10,10 +10,10 @@ function loadClosing() {
     .then(function (res) {
       var orders = res[0], payments = res[1], items = res[2], logs = res[3], intents = res[4];
       var inRange = function (d) { return d >= r.from && d <= r.to; };
-      var ords = {}, paidIds = {}, i;
+      var ords = {}, paidIds = {}, reconMap = {}, i;
       var d = {
         sales_total: 0, order_count: 0, guest_count: 0, dinein_count: 0, takeaway_count: 0,
-        sales_card: 0, card_count: 0, sales_cash: 0, cash_count: 0,
+        sales_card: 0, card_count: 0, sales_cash: 0, cash_count: 0, sales_qris: 0, qris_count: 0, recon: [],
         tax_total: 0, service_total: 0, discount_total: 0, rounding_total: 0,
         avg_ticket: 0, void_count: 0, void_amount: 0, void_times: [], discount_over_count: 0,
         pending_count: 0, pending: [], top: [], range: r
@@ -42,9 +42,12 @@ function loadClosing() {
         var p = payments[i];
         if (p.status === 'voided') { continue; }
         if (!paidIds[p.order_id]) { continue; }
-        if (p.method === 'cash') { d.sales_cash += num(p.amount); d.cash_count++; }
+        if (p.method === 'cash') { d.sales_cash += num(p.amount); d.cash_count++; continue; }
+        if (p.method === 'qris') { d.sales_qris += num(p.amount); d.qris_count++; }
         else { d.sales_card += num(p.amount); d.card_count++; }
+        reconAdd(reconMap, p.terminal_id || paymentBank(p) || '?', paymentBank(p), p.method === 'qris' ? 'qris' : 'card', num(p.amount));
       }
+      d.recon = reconList(reconMap);
       var qtyByKey = {}, nameOfKey = {};
       for (i = 0; i < items.length; i++) {
         var it = items[i];
@@ -81,6 +84,38 @@ function loadClosing() {
       return d;
     });
 }
+/* 단말 대조 줄: 은행 단말 × 수단(카드 · QRIS) */
+function reconAdd(map, termId, bank, method, amt) {
+  var key = termId + '|' + method;
+  var r = map[key] || (map[key] = { key: key, terminal_id: termId, bank: bank || termId, method: method, ours: 0, n: 0 });
+  r.ours += amt; r.n += (amt ? 1 : 0);
+  return r;
+}
+/* 쓰는 단말은 기록이 없어도 줄을 보여 준다 (단말 전표에 금액이 있으면 바로 차액이 보이게) */
+function reconList(map) {
+  var out = [], used = {}, l = terminalsOf(), i, j, k;
+  for (i = 0; i < l.length; i++) {
+    var ms = l[i].methods || [];
+    for (j = 0; j < ms.length; j++) {
+      k = l[i].id + '|' + ms[j];
+      if (l[i].active === false && !map[k]) { continue; }
+      out.push(map[k] || reconAdd(map, l[i].id, l[i].bank, ms[j], 0));
+      used[k] = true;
+    }
+  }
+  for (k in map) { if (map.hasOwnProperty(k) && !used[k]) { out.push(map[k]); } }
+  return out;
+}
+function reconRow(key) {
+  var l = (S.closing.data && S.closing.data.recon) || [];
+  for (var i = 0; i < l.length; i++) { if (l[i].key === key) { return l[i]; } }
+  return null;
+}
+function reconRowName(r) { return r ? r.bank + ' ' + payMethodLabel(r.method) : ''; }
+/* 입력한 단말 정산 금액 · 차액 (입력 전이면 null) */
+function reconTheirs(r) { var v = S.closing.recon[r.key]; return (v === undefined || v === '') ? null : num(v); }
+function reconDiff(r) { var v = reconTheirs(r); return v === null ? null : v - num(r.ours); }
+
 function refreshClosing() {
   return loadClosing().then(function (d) { S.closing.data = d; render(); });
 }
@@ -97,7 +132,7 @@ function closingCsvRows() {
     var rows = [[
       'order_no', 'business_date', 'paid_at', 'table', 'channel', 'guests', 'status',
       'subtotal', 'discount', 'service', 'tax', 'rounding', 'grand_total',
-      'method', 'paid_amount', 'approval_no', 'staff_id'
+      'method', 'bank', 'paid_amount', 'approval_no', 'staff_id'
     ]];
     for (i = 0; i < orders.length; i++) {
       var o = orders[i];
@@ -106,13 +141,13 @@ function closingCsvRows() {
       if (!ps.length) {
         rows.push([o.order_no, o.business_date, o.closed_at ? new Date(o.closed_at).toISOString() : '',
           o.table_no || '', o.channel, num(o.guest_count), o.status, num(o.subtotal), num(o.discount_total),
-          num(o.service_total), num(o.tax_total), num(o.rounding_adj), num(o.grand_total), '', '', '', o.staff_id || '']);
+          num(o.service_total), num(o.tax_total), num(o.rounding_adj), num(o.grand_total), '', '', '', '', o.staff_id || '']);
       }
       for (j = 0; j < ps.length; j++) {
         rows.push([o.order_no, o.business_date, new Date(ps[j].paid_at).toISOString(),
           o.table_no || '', o.channel, num(o.guest_count), o.status, num(o.subtotal), num(o.discount_total),
           num(o.service_total), num(o.tax_total), num(o.rounding_adj), num(o.grand_total),
-          ps[j].method, num(ps[j].amount), ps[j].approval_no || '', ps[j].staff_id || '']);
+          ps[j].method, paymentBank(ps[j]), num(ps[j].amount), ps[j].approval_no || '', ps[j].staff_id || '']);
       }
     }
     return rows;
@@ -146,15 +181,23 @@ function closingPrintText() {
   out.push(twoCol(t('cl.avg'), fmtNum(d.avg_ticket), w));
   out.push(twoCol(t('cl.guests', { n: d.guest_count }), '', w));
   out.push(sepLine(w));
-  out.push(twoCol(t('cl.cardWord') + ' (' + d.card_count + ')', fmtNum(d.sales_card), w));
   out.push(twoCol(t('cl.cashWord') + ' (' + d.cash_count + ')', fmtNum(d.sales_cash), w));
+  out.push(twoCol(t('cl.cardWord') + ' (' + d.card_count + ')', fmtNum(d.sales_card), w));
+  out.push(twoCol('QRIS (' + d.qris_count + ')', fmtNum(d.sales_qris), w));
   out.push(sepLine(w));
   out.push(twoCol(t('cl.tax'), fmtNum(d.tax_total), w));
   out.push(twoCol(t('cl.service'), fmtNum(d.service_total), w));
   out.push(twoCol(t('cl.disc'), fmtNum(d.discount_total), w));
   out.push(sepLine(w));
-  out.push(twoCol(t('cl.terminal'), S.closing.terminal === '' ? '-' : fmtNum(S.closing.terminal), w));
-  out.push(twoCol(t('cl.diff'), S.closing.terminal === '' ? '-' : fmtNum(num(S.closing.terminal) - num(d.sales_card)), w));
+  for (var ri = 0; ri < d.recon.length; ri++) {
+    var rr = d.recon[ri], df = reconDiff(rr);
+    if (!rr.ours && df === null) { continue; }   /* 쓰지 않은 단말 줄은 마감표에서 뺀다 */
+    out.push(twoCol(reconRowName(rr) + ' (' + rr.n + ')', fmtNum(rr.ours), w));
+    if (df !== null) {
+      out.push(twoCol('  ' + t('cl.terminal'), fmtNum(reconTheirs(rr)), w));
+      out.push(twoCol('  ' + t('cl.diff'), (df > 0 ? '+' : '') + fmtNum(df), w));
+    }
+  }
   out.push(twoCol(t('cl.float'), fmtNum(num(S.closing.float)), w));
   out.push(twoCol(t('cl.counted'), S.closing.counted === '' ? '-' : fmtNum(S.closing.counted), w));
   out.push(sepLine(w));

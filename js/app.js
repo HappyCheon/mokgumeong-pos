@@ -44,12 +44,17 @@ function boot() {
     S.settings = st;
     LANG = st.ui_language || 'ko';
     tablesFixed = syncTableNumbers(S.settings);
+    if (ensurePaySettings(S.settings)) { tablesFixed = true; }
+    if (ensureCloudSettings(S.settings)) { tablesFixed = true; }
+    if (ensureQrSettings(S.settings)) { tablesFixed = true; }   /* 저장 표시로 같이 쓴다 */
     syncDocLang();
     return loadCatalog();
   }).then(function () {
     /* 켤 때는 아무도 로그인하지 않은 상태: PIN을 넣은 사람의 권한으로 시작한다 */
     S.staff = null; S.screenActor = null; S.locked = true; S.pin = null;
     return ensureSampleManager();
+  }).then(function () {
+    return ensurePurchaseMasters();
   }).then(function () {
     var d = new Date();
     S.clock = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
@@ -65,6 +70,8 @@ function boot() {
     }
     render();
     startTimers();
+    startSyncTimer();
+    startQrTimer();
     if (!S.settings.first_run_done) { S.sheet = { type: 'welcome' }; render(); }
   }).catch(function (e) {
     S.dbError = t('msg.db') + ' (' + (e && e.message ? e.message : e) + ')';

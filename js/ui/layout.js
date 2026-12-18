@@ -60,14 +60,23 @@ function renderHeader() {
   } else if (S.screen === 'settings') {
     title = t('se.title');
     sub = storeName();
+  } else if (S.screen === 'backup') {
+    title = t('bk.title');
+    sub = storeName();
+  } else if (S.screen === 'purchase') {
+    title = t('pu.title');
+    sub = can(actor(), 'purchase.report') ? storeName() : t('pu.mineToday');
   }
 
   h += '<header id="hdr" data-screen="' + esc(S.screen) + '">';
-  if (back) { h += '<button class="back" data-act="navBack">←</button>'; }
+  if (back) { h += '<button class="back" data-act="navBack" aria-label="' + esc(t('common.back')) + '">←</button>'; }
+  else { h += '<span class="logo" aria-hidden="true">' + esc(String(storeName()).charAt(0)) + '</span>'; }
   h += '<div class="titles"><div class="t1">' + esc(title) + '</div><div class="t2">' + esc(sub) + '</div></div>';
   if (S.screen === 'order') {
     h += '<div class="who" id="saveState">' + esc(S.savedMsg || t('order.saved')) + '</div>';
   }
+  h += syncBadge();
+  h += qrHeaderBtn();
   h += '<span class="badge">' + esc(t('test.badge')) + '</span>';
   h += '<span class="who">' + esc(S.staff ? (staffLabel(S.staff) === roleLabel(S.staff.role) ? staffLabel(S.staff) : staffLabel(S.staff) + ' · ' + roleLabel(S.staff.role)) : '-') + '</span>';
   h += '<span class="clock" id="clock">' + esc(S.clock) + '</span>';
@@ -92,7 +101,18 @@ function renderBody() {
   if (S.screen === 'menu') { return renderMenu(); }
   if (S.screen === 'staff') { return renderStaff(); }
   if (S.screen === 'settings') { return renderSettings(); }
+  if (S.screen === 'purchase') { return renderPurchase(); }
+  if (S.screen === 'backup') { return renderBackup(); }
   return '<div class="empty">…</div>';
+}
+
+/* 아래줄 단축키 안내: [키, 문구키] 묶음들 */
+function shortcutHint() {
+  var h = '';
+  for (var i = 0; i < arguments.length; i++) {
+    h += '<span><b>' + esc(arguments[i][0]) + '</b>' + esc(t(arguments[i][1])) + '</span>';
+  }
+  return h;
 }
 
 function renderFooter() {
@@ -104,16 +124,16 @@ function renderFooter() {
     h += '<button class="btn lg danger" data-act="delTable">' + esc(t('tables.deltable')) + '</button>';
   } else if (S.screen === 'order') {
     var tot = S.totals ? S.totals.grand_total : 0;
-    h += '<button class="btn" data-act="openKitchen"><span class="lbl-full">' + esc(t('order.kitchen')) + '</span><span class="lbl-short">' + esc(t('order.kitchenShort')) + '</span></button>';
-    h += '<button class="btn" data-act="openDiscount">' + esc(t('order.discount')) + '</button>';
+    h += '<button class="btn" data-act="openKitchen"><span class="lbl-full">' + esc(t('order.kitchen')) + '</span><span class="lbl-short">' + esc(t('order.kitchenShort')) + '</span> <kbd class="lbl-full">F8</kbd></button>';
+    h += '<button class="btn" data-act="openDiscount">' + esc(t('order.discount')) + ' <kbd class="lbl-full">F6</kbd></button>';
     h += '<button class="btn danger" data-act="voidOrder"><span class="lbl-full">' + esc(t('order.void')) + '</span><span class="lbl-short">' + esc(t('order.voidShort')) + '</span></button>';
-    h += '<div class="sp"></div>';
-    h += '<button class="btn main" data-act="openPayment">' + esc(t('order.pay')) + '&nbsp; ' + fmtNum(tot) + '</button>';
+    h += '<div class="sp keys">' + shortcutHint(['F1', 'keys.tables'], ['F2', 'keys.search'], ['Esc', 'keys.back']) + '</div>';
+    h += '<button class="btn main" data-act="openPayment">' + esc(t('order.pay')) + '&nbsp; ' + fmtNum(tot) + ' <kbd class="lbl-full">F9</kbd></button>';
   } else if (S.screen === 'payment') {
-    h += '<button class="btn lg" data-act="openCash">' + esc(t('pay.cash')) + '</button>';
     h += '<button class="btn lg" data-act="payLater">' + esc(t('pay.later')) + '</button>';
-    h += '<div class="sp"></div>';
-    h += '<button class="btn main" data-act="payApprove">' + esc(t('pay.approve')) + '</button>';
+    h += '<div class="sp keys">' + shortcutHint(['Esc', 'keys.back']) + '</div>';
+    h += '<button class="btn main" data-act="payApprove">' +
+      esc(S.pay.method === 'cash' ? t('pay.cashTake') : t('pay.approve')) + ' <kbd class="lbl-full">F9</kbd></button>';
   } else if (S.screen === 'receipt') {
     h += '<div class="grow"></div>';
     h += '<button class="btn lg" data-act="rcptClose">' + esc(t('rc.close')) + '</button>';
@@ -136,6 +156,13 @@ function renderFooter() {
   } else if (S.screen === 'settings') {
     h += '<div class="grow small muted">' + esc(t('misc.testInfo')) + '</div>';
     h += '<button class="btn main" data-act="settingsSave">' + esc(t('se.save')) + '</button>';
+  } else if (S.screen === 'backup') {
+    h += '<div class="sp keys">' + shortcutHint(['Esc', 'keys.back']) + '</div>';
+  } else if (S.screen === 'purchase') {
+    h += '<div class="sp keys">' + shortcutHint(['Enter', 'pu.keySave'], ['Esc', 'keys.back']) + '</div>';
+    if (can(actor(), 'purchase.report') && S.purchase.tab !== 'master') {
+      h += '<button class="btn lg" data-act="puCsv">' + esc(t('cl.csv')) + '</button>';
+    }
   }
   h += '</footer>';
   return h;

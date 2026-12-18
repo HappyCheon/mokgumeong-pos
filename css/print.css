@@ -7,3 +7,15 @@
   #printArea{display:block !important;font-family:ui-monospace,Menlo,Consolas,monospace;
     font-size:11px;line-height:1.4;white-space:pre;color:#000;}
 }
+
+/* 8단계: 테이블 QR 카드 (A4, 한 장에 6개) */
+@page qrA4{size:A4;margin:10mm;}
+@media print{
+  #printArea .qrsheet{page:qrA4;white-space:normal;font-family:"Noto Sans KR","Segoe UI",sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:8mm;}
+  #printArea .qrcard{border:1.5px dashed #999;border-radius:4mm;padding:6mm;text-align:center;break-inside:avoid;height:84mm;}
+  #printArea .qrcard .qs{font-size:12pt;font-weight:700;}
+  #printArea .qrcard .qt{font-size:22pt;font-weight:900;margin:1mm 0;}
+  #printArea .qrcard svg{width:46mm;height:46mm;}
+  #printArea .qrcard .qh{font-size:10pt;font-weight:700;margin-top:1mm;}
+  #printArea .qrcard .qf{font-size:8pt;color:#555;}
+}

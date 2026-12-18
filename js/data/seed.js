@@ -27,7 +27,8 @@ function defaultSettings() {
     table_count: 8,
     table_numbers: [1, 2, 3, 4, 5, 6, 7, 8],
     krw_rate: 11.6,
-    card_terminal_name: 'BCA EDC',
+    card_terminal_name: 'BCA EDC',   /* 옛 칸 (지금은 terminals 를 쓴다) */
+    terminals: defaultTerminals(),
     card_ecr_enabled: false,
     card_approval_required: true,
     idle_lock_seconds: 180,

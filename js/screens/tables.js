@@ -23,10 +23,10 @@ function renderTables() {
     n = tables[ti];
     o = S.tableOrders[n];
     if (!o) {
-      h += '<button class="tcard" data-act="openTable" data-n="' + n + '">' +
+      h += '<button class="tcard" data-act="openTable" data-n="' + n + '">' + qrTableMark(n) +
         '<span class="no">' + n + '</span><span class="st">' + esc(t('tables.empty')) + '</span></button>';
     } else {
-      h += '<button class="tcard busy" data-act="openTable" data-n="' + n + '">' +
+      h += '<button class="tcard busy" data-act="openTable" data-n="' + n + '">' + qrTableMark(n) +
         '<span class="no">' + n + '</span>' +
         '<span class="st">' + minutesSince(o.opened_at) + ' ' + esc(t('common.min')) + '</span>' +
         '<span class="amt">' + fmtNum(o.grand_total) + '</span></button>';
@@ -67,4 +67,10 @@ function deleteLastTable() {
     });
   });
   return Promise.resolve();
+}
+
+/* QR 요청이 기다리는 테이블 표시 */
+function qrTableMark(n) {
+  var c = qrPendingOfTable(n);
+  return c ? '<span class="qrmark">📱 ' + c + '</span>' : '';
 }

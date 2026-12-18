@@ -38,24 +38,30 @@ function renderClosing() {
 
   h += '<div class="card pad" style="margin-bottom:12px">';
   h += '<div class="kv"><span>' + esc(t('cl.hall', { n: d.dinein_count })) + ' · ' + esc(t('cl.take', { n: d.takeaway_count })) + '</span><span></span></div>';
-  h += '<div class="kv"><span>' + esc(t('cl.cardSum', { amt: money(d.sales_card), n: d.card_count })) + '</span><span></span></div>';
   h += '<div class="kv"><span>' + esc(t('cl.cashSum', { amt: money(d.sales_cash), n: d.cash_count })) + '</span><span></span></div>';
+  h += '<div class="kv"><span>' + esc(t('cl.cardSum', { amt: money(d.sales_card), n: d.card_count })) + '</span><span></span></div>';
+  h += '<div class="kv"><span>' + esc(t('cl.qrisSum', { amt: money(d.sales_qris), n: d.qris_count })) + '</span><span></span></div>';
   h += '<div class="sep"></div>';
   h += '<div class="kv"><span>' + esc(t('cl.tax')) + '</span><b>' + fmtNum(d.tax_total) + '</b></div>';
   h += '<div class="kv"><span>' + esc(t('cl.service')) + '</span><b>' + fmtNum(d.service_total) + '</b></div>';
   h += '<div class="kv"><span>' + esc(t('cl.disc')) + '</span><b>' + fmtNum(d.discount_total) + '</b></div>';
   h += '</div>';
 
-  /* 카드 대조 */
+  /* 단말 대조: 은행 단말 × 카드 · QRIS */
   h += '<div class="card pad" style="margin-bottom:12px">';
-  h += '<h3 style="margin:0 0 6px;font-size:17px">' + esc(t('cl.recon')) + '</h3>';
-  h += '<div class="fieldrow"><span class="small muted">' + esc(t('cl.ours')) + '</span><b>' + fmtNum(d.sales_card) + '</b></div>';
-  h += '<div class="fieldrow"><span class="small muted">' + esc(t('cl.terminal')) + '</span>' +
-    '<button class="fieldval" data-act="closingTerminal">' + (S.closing.terminal === '' ? '—' : fmtNum(S.closing.terminal)) + '</button></div>';
-  var tdiff = (S.closing.terminal === '') ? null : (num(S.closing.terminal) - num(d.sales_card));
-  h += '<div class="fieldrow"><span class="small muted">' + esc(t('cl.diff')) + '</span><b style="color:' +
-    (tdiff === null ? '#6b7280' : (tdiff === 0 ? '#15803d' : '#b91c1c')) + '">' +
-    (tdiff === null ? '—' : ((tdiff > 0 ? '+' : '') + fmtNum(tdiff))) + '</b></div>';
+  h += '<h3 style="margin:0 0 4px;font-size:17px">' + esc(t('cl.reconBank')) + '</h3>';
+  h += '<div class="small muted" style="margin-bottom:8px">' + esc(t('cl.reconHint')) + '</div>';
+  h += '<table class="recon"><thead><tr><th>' + esc(t('cl.reconTerm')) + '</th><th>' + esc(t('cl.ours')) + '</th><th>' +
+    esc(t('cl.terminal')) + '</th><th>' + esc(t('cl.diff')) + '</th></tr></thead><tbody>';
+  for (var ri = 0; ri < d.recon.length; ri++) {
+    var rr = d.recon[ri], rdf = reconDiff(rr), rth = reconTheirs(rr);
+    h += '<tr><td><b>' + esc(rr.bank) + '</b> · ' + esc(payMethodLabel(rr.method)) + '</td>' +
+      '<td class="money">' + fmtNum(rr.ours) + ' <span class="small muted">(' + rr.n + ')</span></td>' +
+      '<td><button class="fieldval" data-act="closingRecon" data-k="' + esc(rr.key) + '">' + (rth === null ? '—' : fmtNum(rth)) + '</button></td>' +
+      '<td class="money ' + (rdf === null ? 'muted' : (rdf === 0 ? 'ok' : 'bad')) + '"><b>' + (rdf === null ? '—' : ((rdf > 0 ? '+' : '') + fmtNum(rdf))) + '</b></td></tr>';
+  }
+  if (!d.recon.length) { h += '<tr><td colspan="4" class="muted">' + esc(t('common.none')) + '</td></tr>'; }
+  h += '</tbody></table>';
   h += '</div>';
 
   /* 시재 */

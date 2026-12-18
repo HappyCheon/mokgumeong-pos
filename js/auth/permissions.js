@@ -23,17 +23,19 @@ var PERMS = {
   'discount.overLimit': MGR_UP,     /* 할인 한도를 넘는 할인 */
   'closing.today': MGR_UP,          /* 일일 마감 · 오늘 매출 */
   'table.manage': MGR_UP,           /* 테이블 추가 · 삭제 */
-  'purchase.entry': MGR_UP,         /* 매입 입력 (5단계에서 화면을 붙인다) */
+  'purchase.entry': MGR_UP,         /* 매입 입력 · 오늘 자기 기록 보기 · 고치기 */
+  'purchase.report': OWNER_ONLY,    /* 매입 전체 기록 · 집계 · 거래처/품목 관리 */
   'sales.history': OWNER_ONLY,      /* 지난 매출 전체 */
   'menu.manage': OWNER_ONLY,        /* 메뉴 추가 · 삭제 · 가격 */
   'staff.manage': OWNER_ONLY,       /* 직원 · PIN */
   'settings': OWNER_ONLY,           /* 설정 */
   'backup': OWNER_ONLY,             /* 전체 백업 · 복원 */
+  'tax.export': OWNER_ONLY,        /* 세무 신고용 매출 자료 (매출 · 세금만). 세무 담당 역할은 7단계에서 */
   'audit.view': OWNER_ONLY          /* 감사 로그 */
 };
 
 /* 관리 화면: 잠그거나 사람이 바뀌면 테이블 화면으로 돌아간다 */
-var ADMIN_SCREENS = ['closing', 'menu', 'staff', 'settings'];
+var ADMIN_SCREENS = ['closing', 'menu', 'staff', 'settings', 'purchase', 'backup'];
 
 function roleLabel(role) {
   if (role === 'owner') { return t('st.owner'); }

@@ -44,18 +44,17 @@ function renderSettings() {
     '<option value="ko"' + (st.receipt_language === 'ko' ? ' selected' : '') + '>' + esc(t('se.rKo')) + '</option></select></div>';
   h += '</div>';
 
+  h += renderTerminalSettings(st);
+  h += renderQrSettings(st);
+  h += renderCloudSettings(st);
   h += '<div class="setsec"><h3>' + esc(t('se.card')) + '</h3>';
-  h += '<div class="setrow"><label>' + esc(t('se.terminal')) + '</label><input class="inp txt" id="se_terminal_name" value="' + esc(st.card_terminal_name) + '"></div>';
   h += '<div class="setrow"><label>' + esc(t('se.approvalReq')) + '</label>' +
     '<button class="sw ' + (st.card_approval_required ? 'on' : '') + '" data-act="toggleSetting" data-k="card_approval_required">' + (st.card_approval_required ? 'ON' : 'OFF') + '</button></div>';
   h += '</div>';
 
   h += '<div class="setsec"><h3>' + esc(t('se.data')) + '</h3>';
-  h += '<div class="setrow"><label>' + esc(t('se.backup')) + '<div class="hint">JSON</div></label>' +
-    '<button class="btn" data-act="backupExport">' + esc(t('se.backup')) + '</button></div>';
-  h += '<div class="setrow"><label>' + esc(t('se.restore')) + '</label>' +
-    '<button class="btn" data-act="backupPick">' + esc(t('se.pickFile')) + '</button>' +
-    '<input type="file" id="backupFile" accept=".json,application/json" style="display:none" data-change="backupFile"></div>';
+  h += '<div class="setrow"><label>' + esc(t('bk.title')) + '<div class="hint">' + esc(t('bk.settingsHint')) + '</div></label>' +
+    '<button class="btn" data-act="adminBackup">' + esc(t('bk.open')) + '</button></div>';
   h += '<div class="setrow"><label>' + esc(t('se.reset')) + '</label>' +
     '<button class="btn danger" data-act="resetData">' + esc(t('se.reset')) + '</button></div>';
   h += '</div>';
@@ -68,6 +67,73 @@ function renderSettings() {
   h += '<div class="setrow"><label>' + esc(t('test.badge')) + '</label><div class="small muted">' + esc(t('misc.testInfo')) + '</div></div>';
   h += '<div class="setrow"><label>STORAGE</label><div class="small muted">' + esc(STORAGE) + '</div></div>';
   h += '</div>';
+  h += '</div>';
+  return h;
+}
+
+/* 결제 단말(은행) 목록 · 연동 방식 (설정은 사장만 연다) */
+function renderTerminalSettings(st) {
+  var l = st.terminals || [], i, j;
+  var h = '<div class="setsec"><h3>' + esc(t('se.terms')) + '</h3>';
+  h += '<div class="setrow"><div class="small muted">' + esc(t('se.termHint')) + '</div></div>';
+  for (i = 0; i < l.length; i++) {
+    var tm = l[i];
+    h += '<div class="setrow term' + (tm.active === false ? ' off' : '') + '">';
+    h += '<input class="inp" style="width:180px" id="se_term_bank_' + i + '" value="' + esc(tm.bank) + '" placeholder="' + esc(t('se.termBank')) + '">';
+    h += '<div class="chips grow">';
+    for (j = 0; j < PAY_METHODS.length; j++) {
+      var pm = PAY_METHODS[j];
+      if (!pm.terminal) { continue; }
+      var on = (tm.methods || []).indexOf(pm.id) >= 0;
+      h += '<button class="chip sm' + (on ? ' on' : '') + '" data-act="termMethod" data-i="' + i + '" data-k="' + pm.id + '">' + (on ? '✓ ' : '') + esc(t(pm.label)) + '</button>';
+    }
+    h += '</div>';
+    h += '<button class="sw ' + (tm.active === false ? '' : 'on') + '" data-act="termActive" data-i="' + i + '">' + (tm.active === false ? 'OFF' : 'ON') + '</button>';
+    h += '<button class="btn sm danger" data-act="termDel" data-i="' + i + '">' + esc(t('common.del')) + '</button>';
+    h += '</div>';
+  }
+  h += '<div class="setrow"><button class="btn sm" data-act="termAdd">' + esc(t('se.termAdd')) + '</button></div>';
+  h += '<h3>' + esc(t('se.providers')) + '</h3>';
+  for (i = 0; i < PAY_PROVIDERS.length; i++) {
+    var pv = PAY_PROVIDERS[i];
+    h += '<div class="setrow"><label>' + esc(t(pv.label)) + '</label>' +
+      '<span class="pill ' + (pv.ready ? 'off' : '') + '">' + esc(pv.ready ? t('pv.inUse') : t('pm.soon')) + '</span></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* 클라우드 연결 (7단계 · 사장) */
+function renderCloudSettings(st) {
+  var c = st.cloud || {}, ses = cloudSession(), sy = S.sync;
+  var h = '<div class="setsec"><h3>' + esc(t('cd.title')) + '</h3>';
+  var stKey = !cloudConfigured(c) ? 'none' : (!ses ? 'signin' : (sy.state || 'idle'));
+  h += '<div class="setrow"><label>' + esc(t('cd.status')) + '<div class="hint">' + esc(t('cd.statusHint')) + '</div></label>' +
+    '<span class="pill ' + (stKey === 'ok' ? 'off' : (stKey === 'error' ? 'on' : '')) + '">' + esc(t('cd.state.' + stKey)) +
+    (stKey === 'ok' && sy.last_at ? ' · ' + esc(hm(sy.last_at)) : '') + '</span></div>';
+  if (sy.error) { h += '<div class="banner warn" style="margin:4px 0 8px">' + esc(sy.error) + '</div>'; }
+  h += '<div class="setrow"><label>' + esc(t('cd.pending')) + '</label><b>' + (sy.pending < 0 ? '…' : sy.pending) + '</b></div>';
+  h += '<div class="setrow"><label>Supabase URL<div class="hint">https://xxxx.supabase.co</div></label><input class="inp txt" id="se_cloud_url" value="' + esc(c.url || '') + '" placeholder="https://….supabase.co" autocomplete="off"></div>';
+  h += '<div class="setrow"><label>anon key<div class="hint">' + esc(t('cd.anonHint')) + '</div></label><input class="inp txt" id="se_cloud_anon" value="' + esc(c.anon_key || '') + '" autocomplete="off"></div>';
+  h += '<div class="setrow"><label>' + esc(t('cd.storeId')) + '<div class="hint">' + esc(t('cd.storeIdHint')) + '</div></label><input class="inp txt" id="se_cloud_store" value="' + esc(c.store_id || '') + '" autocomplete="off"></div>';
+  h += '<div class="setrow"><label>' + esc(t('cd.device')) + '</label><input class="inp txt" id="se_cloud_device" value="' + esc(c.device_name || '') + '"></div>';
+  if (ses) {
+    h += '<div class="setrow"><label>' + esc(t('cd.signedIn')) + '</label><span class="small">' + esc(ses.email || '') + '</span>' +
+      '<button class="btn sm" data-act="cloudSignOut">' + esc(t('cd.signOut')) + '</button></div>';
+  } else {
+    h += '<div class="setrow"><label>' + esc(t('cd.account')) + '<div class="hint">' + esc(t('cd.accountHint')) + '</div></label>' +
+      '<input class="inp" style="width:220px" id="se_cloud_email" type="email" placeholder="email" autocomplete="off" value="' + esc(c.email || '') + '">' +
+      '<input class="inp" style="width:180px" id="se_cloud_pass" type="password" placeholder="password" autocomplete="new-password">' +
+      '<button class="btn sm" data-act="cloudSignIn"' + (cloudConfigured(c) ? '' : ' disabled') + '>' + esc(t('cd.signIn')) + '</button></div>';
+  }
+  h += '<div class="setrow"><label>' + esc(t('cd.auto')) + '<div class="hint">' + esc(t('cd.autoHint')) + '</div></label>' +
+    '<button class="sw ' + (c.enabled ? 'on' : '') + '" data-act="cloudToggle">' + (c.enabled ? 'ON' : 'OFF') + '</button></div>';
+  h += '<div class="setrow"><div class="row" style="flex-wrap:wrap">' +
+    '<button class="btn sm" data-act="cloudCheck"' + (ses ? '' : ' disabled') + '>' + esc(t('cd.check')) + '</button>' +
+    '<button class="btn sm" data-act="cloudSyncNow"' + (ses ? '' : ' disabled') + '>' + esc(t('cd.syncNow')) + '</button>' +
+    '<button class="btn sm" data-act="cloudSyncAll"' + (ses ? '' : ' disabled') + '>' + esc(t('cd.syncAll')) + '</button>' +
+    '<a class="btn sm" href="remote.html" target="_blank" rel="noopener">' + esc(t('cd.openRemote')) + '</a></div></div>';
+  h += '<div class="small muted" style="padding:6px 0 10px">' + esc(t('cd.note')) + '</div>';
   h += '</div>';
   return h;
 }

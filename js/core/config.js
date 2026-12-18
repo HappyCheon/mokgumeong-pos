@@ -7,4 +7,4 @@
 var APP_ID = 'haengbok-pos';
 var APP_VERSION = '1.0-test-20261218';
 var DB_NAME = 'haengbok_pos';
-var DB_VER = 1;
+var DB_VER = 4;   /* 2: 매입(suppliers · ingredients · purchases) · 3: 클라우드 대기열(sync_outbox) · 4: QR 주문(qr_requests) */

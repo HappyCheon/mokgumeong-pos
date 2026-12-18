@@ -54,7 +54,7 @@ function loadOrder(id) {
           id: r.id, menu_item_id: r.menu_item_id, name_ko: r.name_ko, name_id: r.name_id,
           unit_price: num(r.unit_price_snapshot), qty: num(r.qty), opts: ops,
           line_discount: num(r.line_discount), note: r.note || '', status: r.status || 'ordered',
-          sort_order: num(r.sort_order), printed_at: r.printed_at || null
+          sort_order: num(r.sort_order), printed_at: r.printed_at || null, source: r.source || null
         });
       }
       recompute();
@@ -87,7 +87,7 @@ function replaceLines() {
         name_ko: ln.name_ko, name_id: ln.name_id, unit_price_snapshot: ln.unit_price,
         options_total: lineOptSum(ln), qty: ln.qty, line_discount: num(ln.line_discount),
         line_total: lineTotal(ln), note: ln.note || '', status: ln.status || 'ordered',
-        void_reason: ln.void_reason || null, printed_at: ln.printed_at || null,
+        void_reason: ln.void_reason || null, printed_at: ln.printed_at || null, source: ln.source || null,
         sort_order: i
       }));
       var ops = ln.opts || [];

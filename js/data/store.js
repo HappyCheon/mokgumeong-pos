@@ -30,8 +30,22 @@ var DB_STORES = [
   { name: 'daily_closings', key: 'id' },
   { name: 'staff', key: 'id' },
   { name: 'audit_log', key: 'id', idx: [['at', 'at', false]] },
-  { name: 'counters', key: 'key' }
+  { name: 'counters', key: 'key' },
+  /* 5단계: 재료 매입 (DB_VER 2) */
+  { name: 'suppliers', key: 'id' },
+  { name: 'ingredients', key: 'id' },
+  { name: 'purchases', key: 'id', idx: [['business_date', 'business_date', false], ['staff_id', 'staff_id', false]] },
+  /* 7단계: 클라우드로 보낼 변경 대기열 (DB_VER 3). 키 = '저장공간:아이디' 라서 같은 줄을 여러 번 고쳐도 한 건만 남는다 */
+  { name: 'sync_outbox', key: 'id', idx: [['at', 'at', false]] },
+  /* 8단계: 테이블 QR 주문 요청 (DB_VER 4). 직원이 받기 · 거절하기 전까지 status 'pending' */
+  { name: 'qr_requests', key: 'id', idx: [['status', 'status', false], ['table_no', 'table_no', false]] }
 ];
+/* 모든 저장 공간 이름 (백업 · 복원 · 초기화가 함께 쓴다) */
+function storeNames() {
+  var out = [];
+  for (var i = 0; i < DB_STORES.length; i++) { out.push(DB_STORES[i].name); }
+  return out;
+}
 
 var STORAGE = 'idb';        /* 지금 쓰는 저장 방식: 'idb' | 'ls' | 'mem' */
 var STORE_BACKENDS = {};
@@ -45,14 +59,21 @@ function storeBackend() {
 function withStore(name, mode, fn) {
   return storeBackend().withStore(name, mode, fn);
 }
+/* 쓰기 · 지우기는 클라우드 대기열에도 적는다 (services/sync.js 의 syncTrack). 읽기는 그대로 */
 function dbPut(name, obj) {
-  return withStore(name, 'readwrite', function (s) { return s.put(obj); }).then(function () { return obj; });
+  return withStore(name, 'readwrite', function (s) { return s.put(obj); }).then(function () {
+    if (typeof syncTrack === 'function') { syncTrack(name, 'put', obj[keyPathOfStore(name)]); }
+    return obj;
+  });
 }
 function dbGet(name, key) {
   return withStore(name, 'readonly', function (s) { return s.get(key); }).then(function (v) { return v || null; });
 }
 function dbDel(name, key) {
-  return withStore(name, 'readwrite', function (s) { return s.delete(key); }).then(function () { return true; });
+  return withStore(name, 'readwrite', function (s) { return s.delete(key); }).then(function () {
+    if (typeof syncTrack === 'function') { syncTrack(name, 'del', key); }
+    return true;
+  });
 }
 function dbAll(name) {
   return withStore(name, 'readonly', function (s) { return s.getAll(); }).then(function (v) { return v || []; });

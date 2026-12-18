@@ -36,6 +36,9 @@ function renderSheet() {
   if (sh.type === 'groupEdit') { return sheetGroupEdit(); }
   if (sh.type === 'staffEdit') { return sheetStaffEdit(); }
   if (sh.type === 'admin') { return sheetAdmin(); }
+  if (sh.type === 'puPhoto') { return sheetPuPhoto(); }
+  if (sh.type === 'backupPass') { return sheetBackupPass(); }
+  if (sh.type === 'qrInbox') { return sheetQrInbox(); }
   if (sh.type === 'welcome') { return sheetWelcome(); }
   return '';
 }
