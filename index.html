@@ -267,7 +267,9 @@ select.inp{height:56px;}
   #hdr .t2{font-size:11px;}
   #hdr .badge{font-size:10px;padding:3px 5px;border-radius:6px;letter-spacing:-.02em;}
   #hdr .who,#hdr .clock{font-size:11px;}
-  #hdr .hbtn.lang{min-width:32px;width:32px;font-size:11px;padding:0;}
+  /* 좁은 화면에서는 제목 자리를 지키려고 언어 버튼은 홈(테이블) 화면에만 둔다 (설정 화면에도 언어 선택이 있다) */
+  #hdr .hbtn.lang{display:none;}
+  #hdr[data-screen="tables"] .hbtn.lang{display:inline-flex;min-width:32px;width:32px;font-size:11px;padding:0;}
   #hdr #saveState{font-size:10px;max-width:48px;overflow:hidden;text-overflow:ellipsis;}
   .tcard-del{width:32px;height:32px;font-size:15px;top:4px;right:4px;}
   .sumline .delhint{width:100%;margin-left:0;text-align:left;font-size:12px;}
@@ -1365,7 +1367,7 @@ function renderHeader() {
     sub = storeName();
   }
 
-  h += '<header id="hdr">';
+  h += '<header id="hdr" data-screen="' + esc(S.screen) + '">';
   if (back) { h += '<button class="back" data-act="navBack">←</button>'; }
   h += '<div class="titles"><div class="t1">' + esc(title) + '</div><div class="t2">' + esc(sub) + '</div></div>';
   if (S.screen === 'order') {
