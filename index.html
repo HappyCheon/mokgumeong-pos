@@ -237,6 +237,7 @@ select.inp{height:56px;}
 /* ---------- 모바일 장바구니 서랍 (기본값: 넓은 화면에선 숨김) ---------- */
 #cartBk{display:none;}
 #cartFab{display:none;}
+#cartEdge{display:none;}
 .cart-x{display:none;}
 .cart-grab{display:none;}
 .lbl-short{display:none;}
@@ -284,6 +285,13 @@ select.inp{height:56px;}
     font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 8px 20px rgba(21,128,61,.35);}
   #cartFab:active{background:#166534;}
   #app.cart-open #cartFab{display:none;}
+  #cartEdge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    position:fixed;right:0;top:42%;transform:translateY(-50%);z-index:43;
+    width:30px;height:104px;padding:0;border:1px solid #166534;border-right:0;border-radius:12px 0 0 12px;
+    background:#15803d;color:#fff;font-family:inherit;font-size:19px;line-height:1;
+    box-shadow:-4px 0 14px rgba(21,128,61,.25);}
+  #cartEdge .chev{font-size:14px;font-weight:800;opacity:.9;}
+  #app.cart-open #cartEdge{display:none;}
   .cart-grab{display:flex;align-items:center;justify-content:center;height:18px;flex:0 0 18px;cursor:grab;}
   .cart-grab i{display:block;width:46px;height:5px;border-radius:3px;background:#cbd5e1;}
   .cart-x{display:inline-flex;}
@@ -1488,6 +1496,7 @@ function renderOrder() {
   h += '<div id="cartBk" data-act="cartClose"></div>';
   h += '<button id="cartFab" data-act="cartOpen">🛒 ' + S.lines.length + esc(t('common.cnt')) +
     ' · ' + money(fabTotal) + ' ›</button>';
+  h += '<button id="cartEdge" data-act="cartOpen" aria-label="' + esc(t('order.cart')) + '"><span>🛒</span><span class="chev">‹</span></button>';
   h += '</div>'; /* orderWrap */
   return h;
 }
@@ -3788,19 +3797,22 @@ function focusNewCartLine() {
       for (var k = 0; k < xs.length; k++) { xs[k].classList.remove('new'); }
     }
     if (S.cartNew === id) { S.cartNew = null; }
-  }, 1700);
+  }, 2400);
 }
 
 /* 손가락 스와이프: 오른쪽으로 밀면 닫힘, 오른쪽 가장자리에서 왼쪽으로 밀면 열림 */
 var _cdrag = null;
+var CD_POINTER = !!(window.PointerEvent);
 
-function cdStart(e) {
+function cdStart(ev) {
   if (!narrowScreen() || S.screen !== 'order' || !S.order) { return; }
-  if (!e.touches || e.touches.length !== 1) { return; }
+  var t0 = CD_POINTER ? ev : (ev.touches && ev.touches[0]);
+  if (!t0) { return; }
+  if (CD_POINTER && ev.isPrimary === false) { return; }
+  if (CD_POINTER && ev.pointerType === 'mouse' && ev.buttons !== 1) { return; }
   var pane = document.getElementById('cartPane');
   if (!pane) { return; }
-  var t0 = e.touches[0];
-  var inPane = pane.contains(e.target);
+  var inPane = pane.contains(ev.target);
   var nearEdge = t0.clientX >= (window.innerWidth - 32);
   if (S.cartOpen ? !inPane : !nearEdge) { return; }
   _cdrag = {
@@ -3809,16 +3821,18 @@ function cdStart(e) {
   };
 }
 
-function cdMove(e) {
-  if (!_cdrag || !e.touches || e.touches.length !== 1) { return; }
-  var t = e.touches[0], dx = t.clientX - _cdrag.x0, dy = t.clientY - _cdrag.y0;
+function cdMove(ev) {
+  if (!_cdrag) { return; }
+  var t = CD_POINTER ? ev : (ev.touches && ev.touches[0]);
+  if (!t) { _cdrag = null; return; }
+  var dx = t.clientX - _cdrag.x0, dy = t.clientY - _cdrag.y0;
   if (!_cdrag.dir) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { return; }
     if (Math.abs(dx) <= Math.abs(dy)) { _cdrag = null; return; }
     if ((_cdrag.open0 && dx < 0) || (!_cdrag.open0 && dx > 0)) { _cdrag = null; return; }
     _cdrag.dir = 'x';
   }
-  if (e.cancelable) { e.preventDefault(); }
+  if (ev.cancelable) { ev.preventDefault(); }
   _cdrag.dx = dx;
   var w = _cdrag.w, tx, op;
   if (_cdrag.open0) { tx = Math.max(0, dx); op = Math.max(0, 1 - tx / w); }
@@ -3839,10 +3853,17 @@ function cdEnd() {
   else { setCartOpen((-d.dx) > d.w * 0.22); }
 }
 
-document.addEventListener('touchstart', cdStart, { passive: true });
-document.addEventListener('touchmove', cdMove, { passive: false });
-document.addEventListener('touchend', cdEnd, { passive: true });
-document.addEventListener('touchcancel', cdEnd, { passive: true });
+if (CD_POINTER) {
+  document.addEventListener('pointerdown', cdStart, { passive: true });
+  document.addEventListener('pointermove', cdMove, { passive: false });
+  document.addEventListener('pointerup', cdEnd, { passive: true });
+  document.addEventListener('pointercancel', cdEnd, { passive: true });
+} else {
+  document.addEventListener('touchstart', cdStart, { passive: true });
+  document.addEventListener('touchmove', cdMove, { passive: false });
+  document.addEventListener('touchend', cdEnd, { passive: true });
+  document.addEventListener('touchcancel', cdEnd, { passive: true });
+}
 
 /* ============================================================
    27) 시작
