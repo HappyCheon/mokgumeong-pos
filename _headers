@@ -1,0 +1,16 @@
+# Cloudflare Pages 응답 헤더 (배포 때 자동 적용)
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+/remote.html
+  X-Robots-Tag: noindex, nofollow
+
+# 설명 · SQL 파일은 검색에 나오지 않게 (비밀 값은 들어 있지 않음)
+/cloud/*
+  X-Robots-Tag: noindex
+/README.md
+  X-Robots-Tag: noindex

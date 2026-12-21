@@ -1,0 +1,42 @@
+/* 원격 열람 화면 (remote.html) — 읽기 전용, 휴대폰 · PC 둘 다 */
+body{overflow:auto;-webkit-user-select:text;user-select:text;}
+#app{height:auto;min-height:100vh;overflow:visible;}
+.rvhd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);}
+.rvhd .logo{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;}
+.rvhd .t1{font-size:20px;font-weight:800;}
+.rvhd .t2{font-size:13px;color:var(--muted);}
+.rvhd .badge{background:var(--primary-soft);color:var(--primary-2);border:1px solid var(--primary-line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap;}
+.rvhd .who{background:#EFEDE8;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap;}
+.rvhd .hbtn{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:#fff;font-weight:700;font-family:inherit;cursor:pointer;padding:0 10px;}
+.rvmain{padding:16px;max-width:1300px;margin:0 auto;}
+.rvlogin{display:grid;grid-template-columns:1fr;gap:16px;max-width:980px;margin:24px auto;}
+.rvlogin .fl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.rvlogin .fl span{font-size:14px;font-weight:700;color:var(--muted);}
+.rvlogin .inp{width:100%;}
+.rvlogin h3,.rvmain .card h3{margin:0 0 10px;font-size:17px;}
+.rvmain .tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.rvmain .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+table.recon tr.void td{color:#9A9AA2;text-decoration:line-through;}
+.rvtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#18181B;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;z-index:20;}
+@media (min-width:900px){ .rvlogin{grid-template-columns:1fr 1fr;} }
+@media (max-width:700px){ .rvmain .kpi{grid-template-columns:repeat(2,1fr);} .rvhd .t2{display:none;} }
+.rvlogin .inp{height:46px;font-size:16px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-family:inherit;}
+.rvlogin .inp:focus{outline:2px solid var(--primary-line);border-color:var(--primary);}
+.rvhd .grow{min-width:0;}
+.rvhd .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:700px){
+  .rvhd{gap:6px;padding:8px 10px;}
+  .rvhd .t1{font-size:16px;}
+  .rvhd .logo{width:34px;height:34px;flex-basis:34px;font-size:17px;}
+  .rvhd .badge{display:none;}
+  .rvhd .who{padding:5px 9px;font-size:13px;}
+  .rvhd .hbtn{min-width:40px;height:40px;font-size:13px;}
+  .rvmain{padding:10px;}
+  .rvmain .tabs{gap:6px;}
+  .rvmain .tabs .tb{min-height:42px;padding:0 11px;font-size:14px;}
+  .rvmain .tabsep{flex-basis:100%;height:0;}
+  .rvmain .kpi .c .v{font-size:20px;}
+  table.recon{font-size:13px;}
+}
+.rvmain .card{overflow-x:auto;}
+.rvmain table.recon td,.rvmain table.recon th{white-space:nowrap;}
