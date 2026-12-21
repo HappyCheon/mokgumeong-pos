@@ -158,6 +158,14 @@ where o.tbl = 'orders' and not o.deleted
 revoke all on public.tax_sales from anon;
 grant select on public.tax_sales to authenticated;
 
+-- 표 권한 (프로젝트를 "새 표 자동 공개" 끔으로 만들었으므로 필요한 것만 직접 연다. 실제 차단은 위 RLS)
+--   anon(로그인 안 한 손님)은 표를 하나도 못 연다. 손님은 아래 qr_* 함수만.
+revoke all on public.stores, public.members, public.pos_rows, public.pos_rows_history from anon;
+grant select on public.stores, public.members to authenticated;
+grant select, insert, update on public.pos_rows to authenticated;
+grant select on public.pos_rows_history to authenticated;
+grant execute on function public.has_role(uuid, text[]) to authenticated;
+
 -- 처음 한 번: 매장과 계정 연결 (대시보드 SQL Editor 에서, 계정을 Authentication 에서 먼저 만든 뒤)
 -- insert into public.stores (name) values ('Mokgumeong Samgyeopsal Surabaya') returning id;
 -- insert into public.members (user_id, store_id, role) values
@@ -198,6 +206,7 @@ create policy qr_device_update on public.qr_requests for update
   using (public.has_role(store_id, array['device'])) with check (public.has_role(store_id, array['device']));
 -- 손님이 고칠 수 있는 칸은 없다: 기기도 status · reason · order_id · handled_at 만
 revoke update on public.qr_requests from authenticated;
+grant select on public.qr_requests to authenticated;
 grant update (status, reason, order_id, handled_at) on public.qr_requests to authenticated;
 
 -- 토큰 확인 도우미: 결과 'ok' | 'off' | 'badqr' | 'notopen'
