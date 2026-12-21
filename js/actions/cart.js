@@ -87,13 +87,17 @@ function voidOrder() {
   if (!S.order) { return; }
   requirePerm('order.void', function (approver) {
     askConfirm(t('order.voidTitle'), t('order.voidMsg'), t('common.yes'), function () {
+      var now = Date.now();
+      var ticket = kitchenVoidAll(now);   /* 주방에 보낸 메뉴가 있으면 취소 전표 */
       S.order.status = 'voided';
-      S.order.closed_at = Date.now();
+      S.order.closed_at = now;
       audit('void_order', S.order.id, null, null, { by: approver.id });
       for (var i = 0; i < S.lines.length; i++) { S.lines[i].status = 'voided'; S.lines[i].void_reason = 'void_order'; }
       dbPut('orders', S.order).then(replaceLines).then(function () {
         showToast(t('order.voidDone'));
         return goTables();
+      }).then(function () {
+        if (ticket) { S.sheet = { type: 'kitchenVoid', text: ticket }; render(); }
       });
     });
   });

@@ -103,6 +103,34 @@ function kitchenTicketText(onlyNew) {
   return out.join('\n');
 }
 /* 주방 전송: 새 줄과 변경을 보냄 표시. 보낸 개수 */
+/* 주문 전체 취소: 주방에 이미 보낸 메뉴(+ 아직 안 보낸 한 줄 취소)를 모두 취소 전표로.
+   보낼 것이 없으면 ''. 주문 기록에도 남긴다(kitchen_changes, 보낸 시각 = now) */
+function kitchenVoidAll(now) {
+  var o = S.order, items = [], i;
+  if (!o) { return ''; }
+  var pend = kitchenPendingChanges();
+  for (i = 0; i < pend.length; i++) {
+    if (pend[i].kind === 'cancel') { items.push(pend[i].item); }
+    pend[i].sent_at = now;
+  }
+  if (!o.kitchen_changes) { o.kitchen_changes = []; }
+  for (i = 0; i < S.lines.length; i++) {
+    var ln = S.lines[i];
+    if (ln.status === 'voided' || !lineIsSent(ln)) { continue; }
+    var sn = kSnap(ln);
+    items.push(sn);
+    o.kitchen_changes.push({ id: uuid(), at: now, kind: 'cancel', line_id: ln.id, item: sn, sent_at: now });
+  }
+  if (!items.length) { return ''; }
+  var d = new Date(now), out = [];
+  out.push('== ' + (o.table_no ? kBi('MEJA ' + o.table_no, '테이블 ' + o.table_no) : kBi('BAWA PULANG', '포장')) + ' ==');
+  out.push('#' + o.order_no + '  ' + hm(d));
+  out.push('--------------------------');
+  out.push('** ' + kBi('BATAL SEMUA', '전체 취소') + ' **');
+  for (i = 0; i < items.length; i++) { kSnapText(items[i], out); }
+  out.push('--------------------------');
+  return out.join('\n');
+}
 function kitchenMarkSent(now) {
   var n = 0, i;
   for (i = 0; i < S.lines.length; i++) {

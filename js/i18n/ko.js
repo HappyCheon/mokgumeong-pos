@@ -26,7 +26,7 @@ I18N.ko = {
     'order.void':'전체 취소','order.saved':'저장됨','order.saving':'저장 중…',
     'order.subtotal':'소계','order.service':'서비스 {p}%','order.tax':'{l} {p}%',
     'order.round':'반올림','order.total':'합계','order.guests':'{n}명','order.take':'포장',
-    'order.kitchenTitle':'주방 전표','order.kitchenNote':'프린터가 없어 화면으로만 보여 줍니다.',
+    'order.kitchenTitle':'주방 전표','order.kitchenVoidTitle':'주방 취소 전표 · 전체 취소','order.kitchenNote':'프린터가 없어 화면으로만 보여 줍니다.',
     'order.voidTitle':'주문 전체 취소','order.voidMsg':'이 주문을 통째로 취소합니다. 되돌릴 수 없습니다. 계속할까요?',
     'order.voidDone':'주문을 취소했습니다','order.noItems':'담긴 메뉴가 없습니다',
     'order.dinein':'홀','order.tableNo':'테이블 {n}','order.guestTitle':'손님 수',

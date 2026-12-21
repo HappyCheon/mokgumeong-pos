@@ -68,7 +68,7 @@ function receiptLines(ord, lines, pays, st, staffName) {
       /* 추가 금액은 오른쪽에 따로 (길어도 잘리지 않게) */
       out.push(extra ? twoCol('    - ' + onm, '+' + fmtNum(extra), w) : '    - ' + fit(onm, w - 6));
     }
-    if (ln.note) { out.push('    * ' + fit(ln.note, w - 6)); }
+    if (ln.note) { out.push('    * ' + fit(receiptNote(ln.note, rid), w - 6)); }
     if (ldisc > 0) { out.push(twoCol('    ' + L('diskon'), '-' + fmtNum(ldisc), w)); }
   }
   out.push(sepLine(w));
@@ -120,4 +120,13 @@ var idLabels = {
     total: 'TOTAL', diskon: 'Discount', tunai: 'CASH', kartu: 'CARD', qris: 'QRIS', ewallet: 'E-WALLET', approval: 'approval',
     bayar: 'Paid', thanks: 'Thank you', diterima: 'Received', kembali: 'Change' }
 };
+/* 메모 버튼 글자는 주방용으로 "인니어 / 한국어" 두 언어로 들어 있다. 영수증에는 영수증 언어 하나만 */
+function receiptNote(note, rid) {
+  var s = String(note || ''), lang = (rid === 'ko') ? 'ko' : 'id';
+  for (var i = 1; i <= 4; i++) {
+    var k = 'opt.chip' + i, bi = memoChipText(k), one = (I18N[lang] && I18N[lang][k]) || '';
+    if (bi && one && bi !== one) { s = s.split(bi).join(one); }
+  }
+  return s;
+}
 function receiptText(lines) { return lines.join('\n'); }

@@ -78,6 +78,9 @@ function sheetOptions() {
   /* footer */
   var valid = optCheck();
   var total = unit * sh.qty;
+  /* 이미 담긴 줄을 고칠 때: 그 줄의 할인을 뺀 실제 금액으로 보여 준다 */
+  var eln = sh.lineId ? lineById(sh.lineId) : null;
+  if (eln && num(eln.line_discount) > 0) { total = Math.max(0, total - num(eln.line_discount)); }
   h += '<div class="sheet-ft">';
   if (sh.lineId) {
     h += '<button class="btn danger" data-act="lineDelete" data-id="' + esc(sh.lineId) + '">' + esc(t('opt.del')) + '</button>';
@@ -223,6 +226,18 @@ function sheetKitchen() {
   h += '<div class="sheet-ft"><button class="btn" data-act="sheetClose">' + esc(t('common.close')) + '</button><div class="grow"></div>';
   if (nNew) { h += '<button class="btn main" data-act="kitchenSend">' + esc(t('order.kitchenSend')) + '</button>'; }
   h += '</div>';
+  h += '</div></div>';
+  return h;
+}
+
+/* 주문 전체 취소 후 나가는 취소 전표 */
+function sheetKitchenVoid(sh) {
+  var h = '<div class="ov"><div class="sheet" style="max-width:560px">';
+  h += sheetHead(t('order.kitchenVoidTitle'));
+  h += '<div class="sheet-bd"><div class="rcpt">' + esc(sh.text) + '</div>' +
+    '<div class="tiny muted" style="margin-top:10px">' + esc(t('order.kitchenNote')) + '</div></div>';
+  h += '<div class="sheet-ft"><button class="btn" data-act="kitchenVoidPrint">' + esc(t('rc.print')) + '</button><div class="grow"></div>';
+  h += '<button class="btn main" data-act="sheetClose">' + esc(t('common.ok')) + '</button></div>';
   h += '</div></div>';
   return h;
 }
