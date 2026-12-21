@@ -34,6 +34,18 @@ function createOrder(channel, tableNo) {
   });
 }
 
+/* 다시 불러온 옵션 순서: 저장한 순서(sort_order), 예전 기록은 메뉴의 옵션 그룹 순서 */
+function optRowOrder(a, b) {
+  if (a.sort_order !== undefined && b.sort_order !== undefined) { return num(a.sort_order) - num(b.sort_order); }
+  return optCatalogRank(a.option_id) - optCatalogRank(b.option_id);
+}
+function optCatalogRank(oid) {
+  var o = null, i;
+  for (i = 0; i < S.options.length; i++) { if (S.options[i].id === oid) { o = S.options[i]; } }
+  if (!o) { return 9999; }
+  for (i = 0; i < S.groups.length; i++) { if (S.groups[i].id === o.group_id) { return num(S.groups[i].sort_order) * 100 + num(o.sort_order); } }
+  return 9999;
+}
 function loadOrder(id) {
   return dbGet('orders', id).then(function (o) {
     S.order = o;
@@ -46,6 +58,7 @@ function loadOrder(id) {
       S.lines = [];
       for (var k = 0; k < rows.length; k++) {
         var r = rows[k], ops = [];
+        optLists[k].sort(optRowOrder);
         for (var j = 0; j < optLists[k].length; j++) {
           var oo = optLists[k][j];
           ops.push({ option_id: oo.option_id, name_ko: oo.name_ko, name_id: oo.name_id, price_delta: num(oo.price_delta) });
@@ -64,6 +77,20 @@ function loadOrder(id) {
     S.payments = pays;
     S.paidTotal = paidTotalOf(pays);
   });
+}
+
+/* 메뉴를 하나도 안 담고 나간 주문은 지운다 (테이블을 잘못 눌렀을 때 "사용 중"으로 남지 않게).
+   방금 받은 주문 번호가 마지막 번호면 번호도 되돌려 빈 번호가 생기지 않게 한다. */
+function discardEmptyOrder() {
+  var o = S.order;
+  if (!o || o.status !== 'open') { return Promise.resolve(false); }
+  for (var i = 0; i < S.lines.length; i++) { if (S.lines[i].status !== 'voided') { return Promise.resolve(false); } }
+  if ((S.payments && S.payments.length) || num(S.paidTotal) > 0) { return Promise.resolve(false); }
+  var seq = parseInt(String(o.order_no || '').split('-').pop(), 10);
+  var key = 'order_seq:' + o.business_date;
+  return dbDel('orders', o.id).then(function () { return dbGet('counters', key); }).then(function (c) {
+    if (c && seq && num(c.value) === seq) { return dbPut('counters', { key: key, value: seq - 1 }); }
+  }).then(function () { return true; });
 }
 
 function replaceLines() {
@@ -94,7 +121,7 @@ function replaceLines() {
       for (var j = 0; j < ops.length; j++) {
         jobs.push(dbPut('order_item_options', {
           id: uuid(), order_item_id: ln.id, option_id: ops[j].option_id,
-          name_ko: ops[j].name_ko, name_id: ops[j].name_id, price_delta: num(ops[j].price_delta), qty: 1
+          name_ko: ops[j].name_ko, name_id: ops[j].name_id, price_delta: num(ops[j].price_delta), qty: 1, sort_order: j
         }));
       }
     }
@@ -146,6 +173,11 @@ function sameOptions(a, b) {
 function lineById(id) {
   for (var i = 0; i < S.lines.length; i++) { if (S.lines[i].id === id) { return S.lines[i]; } }
   return null;
+}
+/* 줄 할인 전 금액 (줄 할인의 기준) */
+function lineGrossOf(id) {
+  var ln = lineById(id);
+  return ln ? lineUnitTotal(ln) * num(ln.qty) : 0;
 }
 function lineTotalOf(id) {
   var ln = lineById(id);

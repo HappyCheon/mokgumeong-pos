@@ -46,7 +46,7 @@ function doAction(act, d) {
     case 'adminClosing': S.sheet = null; requirePerm('closing.today', function () {
       S.screen = 'closing'; S.closing.period = 'today'; refreshClosing();
     }, { screen: true }); break;
-    case 'adminMenu': S.sheet = null; requirePerm('menu.soldout', function () { S.screen = 'menu'; S.menu.page = 0; render(); }, { screen: true }); break;
+    case 'adminMenu': S.sheet = null; requirePerm('menu.soldout', function () { S.screen = 'menu'; S.menu.cat = 'all'; S.menu.q = ''; render(); }, { screen: true }); break;
     case 'adminStaff': S.sheet = null; requirePerm('staff.manage', function () { S.screen = 'staff'; render(); }, { screen: true }); break;
     case 'adminSettings': S.sheet = null; requirePerm('settings', function () { S.screen = 'settings'; render(); }, { screen: true }); break;
     case 'adminPurchase': S.sheet = null; requirePerm('purchase.entry', function () { safe(openPurchase); }, { screen: true }); break;
@@ -106,7 +106,10 @@ function doAction(act, d) {
     case 'lineDec': safe(function () {
       var ln = lineById(d.id);
       withLineEdit(ln, function () {
-        if (lineIsSent(ln)) { audit('void_item', S.order.id, { name: ln.name_ko, qty: 1, total: lineUnitTotal(ln) }, null); }
+        if (lineIsSent(ln)) {
+          audit('void_item', S.order.id, { name: ln.name_ko, qty: 1, total: lineUnitTotal(ln) }, null);
+          kitchenNoteCancel(ln, 1);
+        }
         ln.qty--;
         if (ln.qty <= 0) { removeLine(ln.id); }
         saveOrder(); render();
@@ -116,16 +119,14 @@ function doAction(act, d) {
       var ln = lineById(d.id);
       withLineEdit(ln, function () {
         if (S.order) { audit('void_item', S.order.id, { name: ln.name_ko, qty: ln.qty, total: lineTotal(ln) }, null); }
+        kitchenNoteCancel(ln, num(ln.qty));
         removeLine(ln.id); S.sheet = null; saveOrder(); render();
         showToast(t('void.itemDone'));
       });
     }); break;
     case 'openKitchen': S.sheet = { type: 'kitchen' }; render(); break;
     case 'kitchenSend': safe(function () {
-      var now = Date.now(), n = 0;
-      for (var i = 0; i < S.lines.length; i++) {
-        if (S.lines[i].status !== 'voided' && !lineIsSent(S.lines[i])) { S.lines[i].printed_at = now; n++; }
-      }
+      var n = kitchenMarkSent(Date.now());
       if (!n) { S.sheet = null; render(); return; }
       audit('kitchen_send', S.order.id, null, null, { lines: n });
       S.sheet = null;
@@ -218,8 +219,20 @@ function doAction(act, d) {
     case 'closingFinalize': safe(closingFinalize); break;
 
     /* 메뉴 */
-    case 'menuCat': S.menu.cat = d.id; S.menu.page = 0; render(); break;
-    case 'menuPage': S.menu.page = Math.max(0, S.menu.page + num(d.d)); render(); break;
+    case 'menuCat': S.menu.cat = d.id; render(); break;
+    case 'menuMove': requirePerm('menu.manage', function () { safe(function () { return menuMove(d.id, num(d.d)); }); }); break;
+    case 'menuRestore': requirePerm('menu.manage', function () { safe(function () { return menuRestore(d.id); }); }); break;
+    case 'catManage': requirePerm('menu.manage', function () { openCatManage(); }); break;
+    case 'catAdd': S.form.cats.push({ id: null, name_ko: '', name_id: '', active: true, memo_chips: true }); render(); break;
+    case 'catMove': catMove(num(d.i), num(d.d)); break;
+    case 'catActive': S.form.cats[num(d.i)].active = !S.form.cats[num(d.i)].active; render(); break;
+    case 'catMemo': S.form.cats[num(d.i)].memo_chips = !S.form.cats[num(d.i)].memo_chips; render(); break;
+    case 'catSave': safe(catSave); break;
+    case 'mnQrHidden': S.form.qr_hidden = !S.form.qr_hidden; render(); break;
+    case 'mnCostKeypad': openKeypad({
+      title: t('mn.cost'), kind: 'money', value: S.form.cost || 0, max: 9,
+      onOk: function (v) { S.form.cost = num(v); render(); }
+    }); break;
     case 'menuSoldout': safe(function () { toggleSoldOut(d.id); }); break;
     case 'menuNew': requirePerm('menu.manage', function () { openMenuEdit(null); }); break;
     case 'menuEdit': requirePerm('menu.manage', function () { openMenuEdit(d.id); }); break;

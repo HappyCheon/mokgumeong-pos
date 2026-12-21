@@ -79,6 +79,7 @@ I18N.id = {
     'mn.addOpt':'+ Opsi','mn.optName':'Nama opsi','mn.optPrice':'Harga tambahan',
     'mn.needName':'Isi nama','mn.needPrice':'Isi harga','mn.saved':'Tersimpan',
     'mn.priceChanged':'Harga diubah','mn.newItem':'Menu baru','mn.editItem':'Ubah menu',
+    'opt.update':'Ubah','mn.search':'Cari menu (Bahasa · 한국어)','mn.selling':'Dijual','mn.soldoutHint':'Tekan: habis ↔ dijual','mn.stopped':'Nonaktif','mn.restore':'Jual lagi','mn.restored':'Menu dijual lagi','mn.delTitle':'Nonaktifkan menu','mn.delOk':'Nonaktifkan','mn.delMsg':'\'{name}\' akan dihapus dari layar pesanan.\nRiwayat pesanan · penjualan tetap tersimpan. Bisa diaktifkan lagi di daftar \'Nonaktif\'.','mn.savedNew':'Tersimpan. Sekarang bisa menambah grup opsi','mn.cost':'Harga modal (hanya pemilik)','mn.costShort':'Modal','mn.costRate':'Rasio modal','mn.costHint':'Tidak tampil di layar manajer · staf, struk, maupun layar QR tamu.','mn.qrHidden':'Sembunyikan di pesanan QR','mn.qrHiddenTag':'QR disembunyikan','mn.up':'Naik','mn.down':'Turun','mn.count':'{n} menu','mn.cats':'Kelola Kategori','mn.catAdd':'+ Kategori','mn.catShow':'Layar pesanan','mn.catShown':'Tampil','mn.catHidden':'Sembunyi','mn.catMemo':'Tombol catatan','mn.catNew':'Baru','mn.catHint':'Urutan ▲▼ juga mengubah urutan kategori di layar pesanan.\nSembunyi: menu di kategori ini tidak tampil di layar pesanan · QR tamu (tidak dihapus).\nTombol catatan: tampilkan tombol cepat seperti saus terpisah · pedas untuk menu kategori ini.',
     'mn.deleted':'Menu dinonaktifkan','mn.noOpt':'Tanpa opsi','mn.required':'Wajib',
     'st.title':'Karyawan','st.add':'+ Karyawan','st.owner':'Pemilik','st.staff':'Karyawan',
     'st.pin':'PIN (4 digit)','st.limit':'Batas diskon (%)','st.name':'Nama','st.role':'Peran',
@@ -115,7 +116,7 @@ I18N.id = {
     'auth.denied':'PIN ini tidak punya izin untuk ini','lk.login':'Masuk · Masukkan PIN',
     'order.sentAt':'Dikirim ke dapur {t}','order.unsent':'Belum dikirim','order.kitchenSend':'Kirim ke dapur',
     'order.kitchenSent':'Pesanan dikirim ke dapur','order.kitchenNone':'Tidak ada menu baru. Di bawah ini semua pesanan.',
-    'order.kitchenNew':'Pesanan baru {n}','cl.doneNoBackup':'Tutup selesai. Hanya pemilik yang dapat mengunduh cadangan lengkap.',
+    'order.kitchenNew':'Akan dikirim {n}','cl.doneNoBackup':'Tutup selesai. Hanya pemilik yang dapat mengunduh cadangan lengkap.',
     'se.testMode':'Mode uji','se.testModeHint':'Jika aktif, petunjuk PIN bawaan tampil di layar masuk/kunci. Matikan saat operasional.',
     /* 3단계: 검색 · 단축키 */
     'order.searchPh':'Cari menu (Korea · Bahasa)','order.searchNone':'Menu tidak ditemukan','keys.tables':'Meja','keys.search':'Cari menu','keys.back':'Kembali · Tutup',

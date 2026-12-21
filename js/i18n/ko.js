@@ -79,6 +79,7 @@ I18N.ko = {
     'mn.addOpt':'+ 옵션','mn.optName':'옵션 이름','mn.optPrice':'추가 금액',
     'mn.needName':'이름을 입력하세요','mn.needPrice':'가격을 입력하세요','mn.saved':'저장했습니다',
     'mn.priceChanged':'가격을 바꿨습니다','mn.newItem':'새 메뉴','mn.editItem':'메뉴 수정',
+    'opt.update':'변경','mn.search':'메뉴 검색 (한국어 · Bahasa)','mn.selling':'판매 중','mn.soldoutHint':'눌러서 품절 ↔ 판매 중','mn.stopped':'판매 중지','mn.restore':'다시 판매','mn.restored':'다시 판매합니다','mn.delTitle':'메뉴 판매 중지','mn.delOk':'판매 중지','mn.delMsg':'\'{name}\' 을(를) 주문 화면에서 뺍니다.\n지난 주문 · 매출 기록은 그대로 남고, 메뉴 관리의 \'판매 중지\' 목록에서 다시 살릴 수 있습니다.','mn.savedNew':'저장했습니다. 이제 옵션 그룹을 붙일 수 있습니다','mn.cost':'원가 (사장만 봄)','mn.costShort':'원가','mn.costRate':'원가율','mn.costHint':'점장 · 직원 화면과 영수증 · 손님 QR 화면에는 나오지 않습니다.','mn.qrHidden':'QR 주문에서 숨기기','mn.qrHiddenTag':'QR 숨김','mn.up':'위로','mn.down':'아래로','mn.count':'메뉴 {n}개','mn.cats':'카테고리 관리','mn.catAdd':'+ 카테고리','mn.catShow':'주문 화면','mn.catShown':'보임','mn.catHidden':'숨김','mn.catMemo':'메모 버튼','mn.catNew':'새로','mn.catHint':'▲▼ 로 순서를 바꾸면 주문 화면 왼쪽 카테고리 순서도 바뀝니다.\n숨김: 그 카테고리의 메뉴가 주문 화면 · 손님 QR 화면에 나오지 않습니다 (지우지 않음).\n메모 버튼: 소스 따로 · 맵게 같은 빠른 메모 버튼을 이 카테고리 메뉴에 보여 줄지 정합니다.',
     'mn.deleted':'메뉴를 판매 중지했습니다','mn.noOpt':'옵션 없음','mn.required':'필수',
     'st.title':'직원','st.add':'+ 직원','st.owner':'사장','st.staff':'직원',
     'st.pin':'PIN (4자리)','st.limit':'할인 한도 (%)','st.name':'이름','st.role':'역할',
@@ -115,7 +116,7 @@ I18N.ko = {
     'auth.denied':'이 PIN으로는 할 수 없는 일입니다','lk.login':'로그인 · PIN 입력',
     'order.sentAt':'주방 전송 {t}','order.unsent':'전송 전','order.kitchenSend':'주방 전송',
     'order.kitchenSent':'주방으로 전송했습니다','order.kitchenNone':'새로 보낼 메뉴가 없습니다. 아래는 전체 주문입니다.',
-    'order.kitchenNew':'새 주문 {n}개','cl.doneNoBackup':'마감했습니다. 전체 백업 파일은 사장만 내려받을 수 있습니다.',
+    'order.kitchenNew':'보낼 내용 {n}건','cl.doneNoBackup':'마감했습니다. 전체 백업 파일은 사장만 내려받을 수 있습니다.',
     'se.testMode':'테스트 모드','se.testModeHint':'켜면 로그인 · 잠금 화면에 기본 PIN 안내가 보입니다. 실제 영업 때는 끕니다.',
     /* 3단계: 검색 · 단축키 */
     'order.searchPh':'메뉴 검색 (한국어 · Bahasa)','order.searchNone':'찾는 메뉴가 없습니다','keys.tables':'테이블','keys.search':'메뉴 검색','keys.back':'뒤로 · 닫기',

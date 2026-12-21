@@ -34,11 +34,26 @@ function lineOptionText(line) {
   return a.join(' · ');
 }
 
+/* 주문 화면에 나오는 메뉴: 판매 중지가 아니고, 카테고리를 숨기지 않은 것 */
+function catById(id) {
+  for (var i = 0; i < S.categories.length; i++) { if (S.categories[i].id === id) { return S.categories[i]; } }
+  return null;
+}
+function itemOnSale(it) {
+  if (!it || it.active === false) { return false; }
+  var c = catById(it.category_id);
+  return !(c && c.active === false);
+}
+/* 메모 빠른 버튼(소스 따로 · 맵게 …)을 이 메뉴에 보여 줄지: 카테고리 설정 (기본 보임) */
+function itemMemoChips(it) {
+  var c = it ? catById(it.category_id) : null;
+  return !(c && c.memo_chips === false);
+}
 /* 카테고리별 판매 중 메뉴 수 */
 function catItemCount(catId) {
   var n = 0;
   for (var i = 0; i < S.items.length; i++) {
-    if (S.items[i].active === false) { continue; }
+    if (!itemOnSale(S.items[i])) { continue; }
     if (catId === 'all' || S.items[i].category_id === catId) { n++; }
   }
   return n;
@@ -58,7 +73,7 @@ function renderMenuGrid() {
   var h = '', n = 0;
   for (var i = 0; i < S.items.length; i++) {
     var it = S.items[i];
-    if (it.active === false || !menuMatches(it)) { continue; }
+    if (!itemOnSale(it) || !menuMatches(it)) { continue; }
     n++;
     var tag = it.sold_out ? t('order.sold') : (itemHasOptions(it.id) ? t('opt.title') : '');
     h += '<button class="mcard' + (it.sold_out ? ' sold' : '') + '" data-act="addItem" data-id="' + esc(it.id) + '">' +

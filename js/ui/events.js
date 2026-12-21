@@ -36,10 +36,24 @@ document.addEventListener('input', function (e) {
     if (grid) { grid.innerHTML = renderMenuGrid(); }
     return;
   }
+  if (el.id === 'mnSearch') {
+    /* 메뉴 관리 검색: 목록만 다시 그린다 (입력칸 포커스 유지) */
+    S.menu.q = el.value;
+    var ml = document.getElementById('mnList');
+    if (ml) { ml.innerHTML = renderMenuList(); }
+    var mc = document.getElementById('mnCount');
+    if (mc) { mc.textContent = t('mn.count', { n: menuFiltered().length }); }
+    return;
+  }
   var pf = el.getAttribute('data-pu');
   if (pf) { puDraftSet(pf, el.value); return; }
   var b = el.getAttribute('data-bind');
   if (!b) { return; }
+  var cm = /^c(ko|id)_(\d+)$/.exec(b);
+  if (cm && S.form.cats && S.form.cats[num(cm[2])]) {
+    S.form.cats[num(cm[2])][cm[1] === 'ko' ? 'name_ko' : 'name_id'] = el.value;
+    return;
+  }
   var m = /^g(ko|id)_(\d+)$/.exec(b);
   if (m && S.form.optRows && S.form.optRows[num(m[2])]) {
     var row = S.form.optRows[num(m[2])];

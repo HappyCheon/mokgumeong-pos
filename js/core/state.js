@@ -24,7 +24,7 @@ var S = {
   pay: { charge: 0, intent: null, approval: '', busy: false, msg: '', method: 'card', terminal: '' },
   lastPayMethod: 'card',
   closing: { period: 'today', recon: {}, float: '0', counted: '', data: null },   /* recon: 단말·수단별 정산 입력 {키: 금액} */
-  menu: { cat: 'all', page: 0 },
+  menu: { cat: 'all', q: '' },
   purchase: { tab: 'list', period: 'today', draft: null, list: [], scope: null, report: null },   /* 재료 매입 화면 */
   qrPending: [],   /* 확인 안 된 테이블 QR 요청 (8단계) */
   sync: { state: '', pending: 0, last_at: 0, error: '', sent: 0 },   /* 클라우드 동기화 상태 (7단계) */

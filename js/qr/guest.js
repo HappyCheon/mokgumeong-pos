@@ -132,7 +132,9 @@ function gLoadCloud() {
 }
 function gSetCatalog(cats, items, groups, options) {
   var by = function (a, b) { return num(a.sort_order) - num(b.sort_order); };
-  G.items = items.filter(function (i) { return i.active !== false && i.qr_hidden !== true; }).sort(by);
+  var hiddenCat = {};
+  cats.forEach(function (c) { if (c.active === false) { hiddenCat[c.id] = true; } });
+  G.items = items.filter(function (i) { return i.active !== false && i.qr_hidden !== true && !hiddenCat[i.category_id]; }).sort(by);
   var used = {};
   G.items.forEach(function (i) { used[i.category_id] = true; });
   G.cats = cats.filter(function (c) { return used[c.id] && c.active !== false; }).sort(by);

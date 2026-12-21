@@ -47,9 +47,9 @@ function sampleData() {
     { id: 'c_meal', name_ko: '식사', name_id: 'Makanan', sort_order: 2, active: true },
     { id: 'c_noodle', name_ko: '면', name_id: 'Mie', sort_order: 3, active: true },
     { id: 'c_soup', name_ko: '찌개', name_id: 'Sup', sort_order: 4, active: true },
-    { id: 'c_alcohol', name_ko: '주류', name_id: 'Alkohol', sort_order: 5, active: true },
-    { id: 'c_drink', name_ko: '음료', name_id: 'Minuman', sort_order: 6, active: true },
-    { id: 'c_extra', name_ko: '추가', name_id: 'Tambahan', sort_order: 7, active: true }
+    { id: 'c_alcohol', name_ko: '주류', name_id: 'Alkohol', sort_order: 5, active: true, memo_chips: false },
+    { id: 'c_drink', name_ko: '음료', name_id: 'Minuman', sort_order: 6, active: true, memo_chips: false },
+    { id: 'c_extra', name_ko: '추가', name_id: 'Tambahan', sort_order: 7, active: true, memo_chips: false }
   ];
   var items = [
     { id: 'm_sam', category_id: 'c_grill', name_ko: '삼겹살', name_id: 'Samgyeopsal', price: 95000 },

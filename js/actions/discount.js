@@ -4,6 +4,11 @@
 /* ---------- 할인 ---------- */
 function openDiscountSheet(lineId) {
   var cur = S.order.discount || null;
+  if (lineId) {
+    /* 줄 할인: 그 줄에 이미 있는 할인(금액)으로 채운다 */
+    var ln = lineById(lineId);
+    cur = (ln && num(ln.line_discount) > 0) ? { type: 'amount', value: num(ln.line_discount), reason: ln.discount_reason || '' } : null;
+  }
   S.sheet = {
     type: 'discount', lineId: lineId || null, target: lineId ? 'line' : 'order',
     mode: cur && cur.type === 'percent' ? 'percent' : 'fixed',
@@ -27,7 +32,7 @@ function applyDiscount() {
   var sh = S.sheet;
   if (!sh.value || num(sh.value) <= 0) { showToast(t('disc.needValue')); return; }
   if (!sh.reason) { showToast(t('disc.needReason')); return; }
-  var base = sh.target === 'line' ? lineTotalOf(sh.lineId) : S.totals.subtotal;
+  var base = sh.target === 'line' ? lineGrossOf(sh.lineId) : S.totals.subtotal;
   var value = sh.mode === 'percent' ? num(sh.value) * 100 : num(sh.value);
   var pctBp = sh.mode === 'percent' ? value : Math.round(num(sh.value) / Math.max(1, base) * 10000);
   var amt = discountAmount({ type: sh.mode === 'percent' ? 'percent' : 'amount', value: value }, base);
@@ -58,7 +63,11 @@ function applyDiscount() {
   }
 }
 function removeDiscount() {
-  if (S.order) { S.order.discount = null; }
+  var sh = S.sheet;
+  if (sh && sh.target === 'line' && sh.lineId) {
+    var ln = lineById(sh.lineId);
+    if (ln) { ln.line_discount = 0; ln.discount_reason = ''; }
+  } else if (S.order) { S.order.discount = null; }
   S.sheet = null;
   saveOrder(); render();
 }

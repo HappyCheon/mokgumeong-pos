@@ -68,9 +68,10 @@ function sheetOptions() {
   h += '<div class="kptitle" style="margin-top:12px">' + esc(t('opt.memo')) + '</div>';
   h += '<input class="inp txt" id="optMemo" data-bind="memo" value="' + esc(sh.memo || '') + '" placeholder="' + esc(t('opt.memoPh')) + '" style="width:100%">';
   h += '<div class="chips">';
-  var chips = [t('opt.chip1'), t('opt.chip2'), t('opt.chip3'), t('opt.chip4')];
+  var chips = itemMemoChips(it) ? ['opt.chip1', 'opt.chip2', 'opt.chip3', 'opt.chip4'] : [];
   for (var c = 0; c < chips.length; c++) {
-    h += '<button class="chip" data-act="optMemoChip" data-v="' + esc(chips[c]) + '">' + esc(chips[c]) + '</button>';
+    /* 누르면 주방이 읽도록 "인도네시아어 / 한국어" 로 메모에 넣는다 */
+    h += '<button class="chip" data-act="optMemoChip" data-v="' + esc(memoChipText(chips[c])) + '">' + esc(t(chips[c])) + '</button>';
   }
   h += '</div>';
   h += '</div>';
@@ -80,12 +81,12 @@ function sheetOptions() {
   h += '<div class="sheet-ft">';
   if (sh.lineId) {
     h += '<button class="btn danger" data-act="lineDelete" data-id="' + esc(sh.lineId) + '">' + esc(t('opt.del')) + '</button>';
-    h += '<button class="btn" data-act="lineDiscount">' + esc(t('order.discount')) + '</button>';
+    h += '<button class="btn" data-act="lineDiscount" data-id="' + esc(sh.lineId) + '">' + esc(t('order.discount')) + '</button>';
   }
   h += '<div class="sp grow"></div>';
   h += '<button class="btn" data-act="sheetClose">' + esc(t('common.cancel')) + '</button>';
   h += '<button class="btn main" data-act="optAdd"' + (valid.ok ? '' : ' disabled') + '>' +
-    esc(t('opt.add')) + '&nbsp; ' + fmtNum(total) + '</button>';
+    esc(t(sh.lineId ? 'opt.update' : 'opt.add')) + '&nbsp; ' + fmtNum(total) + '</button>';
   h += '</div>';
   if (!valid.ok) { h += '<div class="banner warn" style="margin:0 18px 12px">' + esc(valid.msg) + '</div>'; }
   h += '</div></div>';
@@ -136,7 +137,7 @@ function selectedOptionObjects() {
 /* ---------- 할인 ---------- */
 function sheetDiscount() {
   var sh = S.sheet, st = S.settings;
-  var base = sh.target === 'line' ? lineTotalOf(sh.lineId) : (S.totals ? S.totals.subtotal : 0);
+  var base = sh.target === 'line' ? lineGrossOf(sh.lineId) : (S.totals ? S.totals.subtotal : 0);
   var h = '<div class="ov"><div class="sheet" style="max-width:640px">';
   h += sheetHead(t('disc.title'));
   h += '<div class="sheet-bd">';
@@ -210,33 +211,7 @@ function sheetCash() {
 }
 
 /* ---------- 주방 전표 ---------- */
-function kitchenUnsentCount() {
-  var n = 0;
-  for (var i = 0; i < S.lines.length; i++) {
-    if (S.lines[i].status !== 'voided' && !lineIsSent(S.lines[i])) { n++; }
-  }
-  return n;
-}
-/* onlyNew: 아직 주방에 안 보낸 줄만 */
-function kitchenTicketText(onlyNew) {
-  var o = S.order, d = new Date(), out = [];
-  out.push('== ' + (o.table_no ? t('order.tableNo', { n: o.table_no }) : t('order.take')) + ' ==');
-  out.push('#' + o.order_no + '  ' + hm(d));
-  out.push('--------------------------');
-  for (var i = 0; i < S.lines.length; i++) {
-    var ln = S.lines[i];
-    if (ln.status === 'voided') { continue; }
-    if (onlyNew && lineIsSent(ln)) { continue; }
-    out.push(ln.qty + ' x ' + ((LANG === 'id') ? (ln.name_id || ln.name_ko) : (ln.name_ko || ln.name_id)));
-    var ops = ln.opts || [];
-    for (var j = 0; j < ops.length; j++) {
-      out.push('   - ' + ((LANG === 'id') ? (ops[j].name_id || ops[j].name_ko) : (ops[j].name_ko || ops[j].name_id)));
-    }
-    if (ln.note) { out.push('   * ' + ln.note); }
-  }
-  out.push('--------------------------');
-  return out.join('\n');
-}
+/* kitchenUnsentCount · kitchenTicketText 는 services/kitchen.js */
 function sheetKitchen() {
   var h = '<div class="ov"><div class="sheet" style="max-width:560px">';
   var nNew = kitchenUnsentCount();
@@ -269,12 +244,19 @@ function sheetMenuEdit() {
   h += '<div class="chips" style="margin-top:0">';
   for (var i = 0; i < S.categories.length; i++) {
     var c = S.categories[i];
-    if (c.active === false) { continue; }
-    h += '<button class="chip' + (f.category_id === c.id ? ' on' : '') + '" data-act="mnCat" data-id="' + esc(c.id) + '">' + esc(catName(c)) + '</button>';
+    if (c.active === false && f.category_id !== c.id) { continue; }
+    h += '<button class="chip' + (f.category_id === c.id ? ' on' : '') + '" data-act="mnCat" data-id="' + esc(c.id) + '">' + esc(catName(c)) +
+      (c.active === false ? ' · ' + esc(t('mn.catHidden')) : '') + '</button>';
   }
   h += '</div>';
+  h += '<div class="kptitle" style="margin-top:10px">' + esc(t('mn.cost')) + '</div>';
+  h += '<button class="fieldval" style="width:100%;justify-content:flex-start" data-act="mnCostKeypad">' + fmtNum(f.cost || 0) +
+    (num(f.cost) > 0 && num(f.price) > 0 ? '<span class="muted small" style="margin-left:12px">' + esc(t('mn.costRate')) + ' ' + Math.round(num(f.cost) / num(f.price) * 100) + '%</span>' : '') + '</button>';
+  h += '<div class="tiny muted" style="margin-top:4px">' + esc(t('mn.costHint')) + '</div>';
   h += '<div class="row" style="margin-top:12px"><div class="grow">' + esc(t('mn.soldout')) + '</div>' +
     '<button class="sw ' + (f.sold_out ? 'on' : '') + '" data-act="mnSoldoutToggle">' + (f.sold_out ? 'ON' : 'OFF') + '</button></div>';
+  h += '<div class="row" style="margin-top:8px"><div class="grow">' + esc(t('mn.qrHidden')) + '</div>' +
+    '<button class="sw ' + (f.qr_hidden ? 'on' : '') + '" data-act="mnQrHidden">' + (f.qr_hidden ? 'ON' : 'OFF') + '</button></div>';
 
   if (!isNew) {
     h += '<div class="sep"></div>';
@@ -295,9 +277,38 @@ function sheetMenuEdit() {
   h += '<div class="sheet-ft">';
   h += '<button class="btn" data-act="sheetClose">' + esc(t('common.cancel')) + '</button>';
   h += '<div class="grow"></div>';
-  if (!isNew) { h += '<button class="btn danger" data-act="mnDelete" data-id="' + esc(sh.itemId) + '">' + esc(t('common.del')) + '</button>'; }
+  if (!isNew) { h += '<button class="btn danger" data-act="mnDelete" data-id="' + esc(sh.itemId) + '">' + esc(t('mn.delOk')) + '</button>'; }
   h += '<button class="btn main" data-act="mnSave">' + esc(t('common.save')) + '</button>';
   h += '</div></div></div>';
+  return h;
+}
+
+/* ---------- 카테고리 관리 ---------- */
+function sheetCatManage() {
+  var rows = S.form.cats;
+  var h = '<div class="ov"><div class="sheet" style="max-width:900px">';
+  h += sheetHead(t('mn.cats'));
+  h += '<div class="sheet-bd">';
+  h += '<div class="tiny muted" style="margin-bottom:10px;white-space:pre-line">' + esc(t('mn.catHint')) + '</div>';
+  h += '<div class="catrow cathd"><span></span><span>' + esc(t('mn.nameKo')) + '</span><span>' + esc(t('mn.nameId')) + '</span>' +
+    '<span>' + esc(t('mn.catShow')) + '</span><span>' + esc(t('mn.catMemo')) + '</span><span></span></div>';
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    h += '<div class="catrow' + (r.active ? '' : ' off') + '">';
+    h += '<div class="mvbtns"><button class="btn sm" data-act="catMove" data-i="' + i + '" data-d="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(t('mn.up')) + '">▲</button>' +
+      '<button class="btn sm" data-act="catMove" data-i="' + i + '" data-d="1"' + (i === rows.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(t('mn.down')) + '">▼</button></div>';
+    h += '<input class="inp txt" data-bind="cko_' + i + '" value="' + esc(r.name_ko) + '" aria-label="' + esc(t('mn.nameKo')) + '">';
+    h += '<input class="inp txt" data-bind="cid_' + i + '" value="' + esc(r.name_id) + '" aria-label="' + esc(t('mn.nameId')) + '">';
+    h += '<button class="sw ' + (r.active ? 'on' : '') + '" data-act="catActive" data-i="' + i + '">' + esc(r.active ? t('mn.catShown') : t('mn.catHidden')) + '</button>';
+    h += '<button class="sw ' + (r.memo_chips ? 'on' : '') + '" data-act="catMemo" data-i="' + i + '">' + (r.memo_chips ? 'ON' : 'OFF') + '</button>';
+    h += '<span class="tiny muted">' + (r.id ? esc(t('mn.count', { n: catItemTotal(r.id) })) : esc(t('mn.catNew'))) + '</span>';
+    h += '</div>';
+  }
+  h += '<button class="btn sm" style="margin-top:10px" data-act="catAdd">' + esc(t('mn.catAdd')) + '</button>';
+  h += '</div>';
+  h += '<div class="sheet-ft"><button class="btn" data-act="sheetClose">' + esc(t('common.cancel')) + '</button>' +
+    '<div class="grow"></div><button class="btn main" data-act="catSave">' + esc(t('common.save')) + '</button></div>';
+  h += '</div></div>';
   return h;
 }
 

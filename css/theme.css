@@ -227,3 +227,26 @@ table.recon td.ok{color:var(--ok);} table.recon td.bad{color:var(--danger);} tab
 .qrtile .qrn{font-weight:800;margin-bottom:4px;}
 .qrtile svg{display:block;margin:0 auto 6px;}
 .qrtile .row{justify-content:center;gap:6px;}
+
+/* ---------- 메뉴 관리 (목록 · 검색 · 순서 · 원가) ---------- */
+.mnbar{display:flex;align-items:flex-start;gap:12px;padding:10px 16px 0;}
+.mnbar .tabs{flex:1;min-width:0;margin-bottom:0;}
+.mnbar .tabs .tb.dim{color:var(--muted);border-style:dashed;}
+.mnsearch{margin:0;width:320px;flex:none;height:56px;}
+.mvbtns{display:flex;flex-direction:column;gap:4px;}
+.mvbtns .btn{min-height:28px;min-width:40px;padding:0 8px;font-size:12px;line-height:1;}
+.mvbtns .btn[disabled]{opacity:.3;}
+.mrow .cost{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mrow .pill{min-width:84px;cursor:pointer;}
+.mrow.soldrow .nm{color:var(--muted);}
+.catrow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 96px 80px 70px;gap:8px;align-items:center;margin-bottom:8px;}
+.catrow .inp{width:100%;}
+.catrow .sw{min-width:0;min-height:44px;font-size:14px;}
+.catrow.off .inp{color:var(--muted);}
+.cathd{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px;}
+@media (max-width:900px){
+  .mnbar{flex-direction:column;}
+  .mnsearch{width:100%;}
+  .catrow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 72px 60px;}
+  .catrow > span:last-child{display:none;}
+}

@@ -145,10 +145,8 @@ function renderFooter() {
     h += '<div class="sp"></div>';
     h += '<button class="btn main" data-act="closingFinalize">' + esc(t('cl.finalize')) + '</button>';
   } else if (S.screen === 'menu') {
-    h += '<button class="btn lg" data-act="menuPage" data-d="-1">◀</button>';
-    h += '<div class="small">' + (S.menu.page + 1) + ' / ' + Math.max(1, Math.ceil(menuFiltered().length / 8)) + '</div>';
-    h += '<button class="btn lg" data-act="menuPage" data-d="1">▶</button>';
-    h += '<div class="sp"></div>';
+    h += '<div class="grow small muted" id="mnCount">' + esc(t('mn.count', { n: menuFiltered().length })) + '</div>';
+    h += '<button class="btn lg" data-act="catManage">' + esc(t('mn.cats')) + '</button>';
     h += '<button class="btn main" data-act="menuNew">' + esc(t('mn.add')) + '</button>';
   } else if (S.screen === 'staff') {
     h += '<div class="grow"></div>';

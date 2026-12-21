@@ -34,6 +34,7 @@ function renderSheet() {
   if (sh.type === 'kitchen') { return sheetKitchen(); }
   if (sh.type === 'menuEdit') { return sheetMenuEdit(); }
   if (sh.type === 'groupEdit') { return sheetGroupEdit(); }
+  if (sh.type === 'catManage') { return sheetCatManage(); }
   if (sh.type === 'staffEdit') { return sheetStaffEdit(); }
   if (sh.type === 'admin') { return sheetAdmin(); }
   if (sh.type === 'puPhoto') { return sheetPuPhoto(); }

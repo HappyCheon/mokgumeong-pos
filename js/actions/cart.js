@@ -44,10 +44,29 @@ function optAddToCart() {
   for (var i = 0; i < opts.length; i++) { unit += num(opts[i].price_delta); }
   if (sh.lineId) {
     var ln = lineById(sh.lineId);
-    if (ln) {
+    if (ln && lineIsSent(ln)) {
+      /* 주방에 이미 보낸 줄: 주방에 알릴 변경으로 남긴다 */
+      var before = kSnap(ln), oldQty = num(ln.qty);
+      var sameKind = kSameSnap(before, kSnap({ name_ko: ln.name_ko, name_id: ln.name_id, opts: opts, note: sh.memo || '' }, 0));
+      if (sameKind && sh.qty > oldQty) {
+        /* 같은 메뉴를 더 시킴 → 늘어난 만큼 새 줄(전송 전)로 */
+        var add = pushLine({ menu_item_id: ln.menu_item_id, name_ko: ln.name_ko, name_id: ln.name_id,
+          unit_price: ln.unit_price, qty: sh.qty - oldQty, opts: opts, note: sh.memo || '', line_discount: 0 });
+        openCartOnAdd(add ? add.id : null);
+      } else if (sameKind && sh.qty < oldQty) {
+        audit('void_item', S.order.id, { name: ln.name_ko, qty: oldQty - sh.qty, total: lineUnitTotal(ln) * (oldQty - sh.qty) }, null);
+        kitchenNoteCancel(ln, oldQty - sh.qty);
+        ln.qty = sh.qty;
+        openCartOnAdd(ln.id);
+      } else if (!sameKind) {
+        ln.opts = opts; ln.qty = sh.qty; ln.note = sh.memo || ''; ln.unit_price = num(it.price);
+        kitchenNoteChange(ln, before);
+        openCartOnAdd(ln.id);
+      }
+    } else if (ln) {
       ln.opts = opts; ln.qty = sh.qty; ln.note = sh.memo || ''; ln.unit_price = num(it.price);
+      openCartOnAdd(sh.lineId);
     }
-    openCartOnAdd(sh.lineId);
   } else {
     var line = pushLine({ menu_item_id: sh.itemId, name_ko: it.name_ko, name_id: it.name_id,
       unit_price: num(it.price), qty: sh.qty, opts: opts, note: sh.memo || '', line_discount: 0 });
