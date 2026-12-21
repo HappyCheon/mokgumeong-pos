@@ -32,6 +32,7 @@ function renderSheet() {
   if (sh.type === 'discount') { return sheetDiscount(); }
   if (sh.type === 'cash') { return sheetCash(); }
   if (sh.type === 'kitchen') { return sheetKitchen(); }
+  if (sh.type === 'kitchenVoid') { return sheetKitchenVoid(sh); }
   if (sh.type === 'menuEdit') { return sheetMenuEdit(); }
   if (sh.type === 'groupEdit') { return sheetGroupEdit(); }
   if (sh.type === 'catManage') { return sheetCatManage(); }

@@ -7,7 +7,11 @@
 function currentReceiptLines() {
   var rid = (S.settings && S.settings.receipt_language) || 'id';
   var stf = S.staff || null;
+  /* 계산 직원 = 마지막으로 결제를 받은 사람 (결제 전이면 주문을 연 사람) */
   var sid = S.order ? S.order.staff_id : '';
+  for (var p = 0; p < (S.payments || []).length; p++) {
+    if (S.payments[p].status !== 'voided' && S.payments[p].staff_id) { sid = S.payments[p].staff_id; }
+  }
   for (var i = 0; i < S.staffList.length; i++) {
     if (S.staffList[i].id === sid) { stf = S.staffList[i]; }
   }

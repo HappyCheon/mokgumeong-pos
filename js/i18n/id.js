@@ -26,7 +26,7 @@ I18N.id = {
     'order.void':'Batalkan semua','order.saved':'Tersimpan','order.saving':'Menyimpan…',
     'order.subtotal':'Subtotal','order.service':'Servis {p}%','order.tax':'{l} {p}%',
     'order.round':'Pembulatan','order.total':'Total','order.guests':'{n} org','order.take':'Bungkus',
-    'order.kitchenTitle':'Tiket dapur','order.kitchenNote':'Tanpa printer, hanya ditampilkan di layar.',
+    'order.kitchenTitle':'Tiket dapur','order.kitchenVoidTitle':'Tiket dapur · Batal semua','order.kitchenNote':'Tanpa printer, hanya ditampilkan di layar.',
     'order.voidTitle':'Batalkan pesanan','order.voidMsg':'Seluruh pesanan akan dibatalkan dan tidak bisa dikembalikan. Lanjut?',
     'order.voidDone':'Pesanan dibatalkan','order.noItems':'Belum ada item',
     'order.dinein':'Dine in','order.tableNo':'Meja {n}','order.guestTitle':'Jumlah tamu',

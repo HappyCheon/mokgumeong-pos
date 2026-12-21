@@ -125,6 +125,7 @@ function doAction(act, d) {
       });
     }); break;
     case 'openKitchen': S.sheet = { type: 'kitchen' }; render(); break;
+    case 'kitchenVoidPrint': if (S.sheet && S.sheet.text) { doPrint(esc(S.sheet.text)); } break;
     case 'kitchenSend': safe(function () {
       var n = kitchenMarkSent(Date.now());
       if (!n) { S.sheet = null; render(); return; }
