@@ -246,6 +246,7 @@ begin
   chk := qr_check(p_store, p_table, p_token);
   if chk <> 'ok' then return jsonb_build_object('ok', false, 'why', chk); end if;
   k := case when p_kind = 'call' then 'call' else 'order' end;
+  p_items := coalesce(p_items, '[]'::jsonb);   -- 비어 오면 빈 배열로 (아래 검사가 null 로 빠져나가지 않게)
   if k = 'order' and (jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0) then
     return jsonb_build_object('ok', false, 'why', 'empty'); end if;
   if jsonb_typeof(p_items) = 'array' and (jsonb_array_length(p_items) > 30 or exists (
