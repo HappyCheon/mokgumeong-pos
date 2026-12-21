@@ -27,7 +27,7 @@ function createOrder(channel, tableNo) {
     return dbPut('orders', o).then(function () {
       S.order = o; S.lines = []; S.paidTotal = 0; S.payments = [];
       S.savedMsg = t('order.saved') + ' ✓';
-      recompute(); S.screen = 'order'; S.activeCat = 'all'; S.cartOpen = true;
+      recompute(); S.screen = 'order'; S.activeCat = 'all'; S.cartOpen = false;   /* 빈 주문: 휴대폰에서 서랍이 메뉴를 가리지 않게 */
       render();
       return refreshTables();
     });
