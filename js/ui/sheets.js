@@ -300,7 +300,7 @@ function sheetCatManage() {
     h += '<input class="inp txt" data-bind="cko_' + i + '" value="' + esc(r.name_ko) + '" aria-label="' + esc(t('mn.nameKo')) + '">';
     h += '<input class="inp txt" data-bind="cid_' + i + '" value="' + esc(r.name_id) + '" aria-label="' + esc(t('mn.nameId')) + '">';
     h += '<button class="sw ' + (r.active ? 'on' : '') + '" data-act="catActive" data-i="' + i + '">' + esc(r.active ? t('mn.catShown') : t('mn.catHidden')) + '</button>';
-    h += '<button class="sw ' + (r.memo_chips ? 'on' : '') + '" data-act="catMemo" data-i="' + i + '">' + (r.memo_chips ? 'ON' : 'OFF') + '</button>';
+    h += '<button class="sw memo ' + (r.memo_chips ? 'on' : '') + '" data-label="' + esc(t('mn.catMemo')) + '" data-act="catMemo" data-i="' + i + '">' + (r.memo_chips ? 'ON' : 'OFF') + '</button>';
     h += '<span class="tiny muted">' + (r.id ? esc(t('mn.count', { n: catItemTotal(r.id) })) : esc(t('mn.catNew'))) + '</span>';
     h += '</div>';
   }

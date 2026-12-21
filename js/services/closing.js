@@ -53,6 +53,7 @@ function loadClosing() {
         var it = items[i];
         if (it.status === 'voided') { continue; }
         if (!paidIds[it.order_id]) { continue; }
+        d.discount_total += num(it.line_discount);   /* 메뉴 한 줄 할인도 할인 합계에 (주문 할인은 위에서) */
         var mkey = it.menu_item_id || (it.name_ko || it.name_id || '?');
         qtyByKey[mkey] = (qtyByKey[mkey] || 0) + num(it.qty);
         nameOfKey[mkey] = { name_ko: it.name_ko || '', name_id: it.name_id || '' };

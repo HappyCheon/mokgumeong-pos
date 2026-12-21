@@ -58,14 +58,18 @@ function receiptLines(ord, lines, pays, st, staffName) {
     var nm = ln.name_id || ln.name_ko || '';
     if (rid === 'ko') { nm = ln.name_ko || ln.name_id; }
     var q = (ln.qty > 1 ? ln.qty + ' x ' : '    ');
-    out.push(twoCol(fit(q + nm, w - 11), fmtNum(lineTotal(ln)), w));
+    var ldisc = num(ln.line_discount);
+    /* 줄 금액은 할인 전으로 적고, 할인은 아래 줄에 따로 (소계와 맞도록) */
+    out.push(twoCol(fit(q + nm, w - 11), fmtNum(lineTotal(ln) + ldisc), w));
     var ops = ln.opts || [];
     for (var j = 0; j < ops.length; j++) {
       var onm = (rid === 'ko' ? (ops[j].name_ko || ops[j].name_id) : (ops[j].name_id || ops[j].name_ko));
       var extra = num(ops[j].price_delta);
-      out.push('    - ' + fit(onm + (extra ? ' (+' + fmtNum(extra) + ')' : ''), w - 6));
+      /* 추가 금액은 오른쪽에 따로 (길어도 잘리지 않게) */
+      out.push(extra ? twoCol('    - ' + onm, '+' + fmtNum(extra), w) : '    - ' + fit(onm, w - 6));
     }
     if (ln.note) { out.push('    * ' + fit(ln.note, w - 6)); }
+    if (ldisc > 0) { out.push(twoCol('    ' + L('diskon'), '-' + fmtNum(ldisc), w)); }
   }
   out.push(sepLine(w));
   out.push(twoCol(L('subtotal'), fmtNum(ord.subtotal), w));
@@ -91,7 +95,14 @@ function receiptLines(ord, lines, pays, st, staffName) {
       out.push('  ' + (pm.method === 'qris' ? 'ref' : L('approval')) + ' ' + pm.approval_no);
     }
     if (pm.method === 'cash' && pm.note) {
-      out.push('  ' + fit(pm.note, w - 2));
+      /* 받은 돈 · 거스름돈 (결제 기록에는 recv=… change=… 로 남아 있다) */
+      var cm = /recv=(-?\d+)\s+change=(-?\d+)/.exec(pm.note);
+      if (cm) {
+        out.push(twoCol('  ' + L('diterima'), fmtNum(num(cm[1])), w));
+        out.push(twoCol('  ' + L('kembali'), fmtNum(num(cm[2])), w));
+      } else {
+        out.push('  ' + fit(pm.note, w - 2));
+      }
     }
   }
   out.push(sepLine(w));
@@ -101,12 +112,12 @@ function receiptLines(ord, lines, pays, st, staffName) {
 var idLabels = {
   id: { kasir: 'Kasir', subtotal: 'Subtotal', service: 'Servis', pajak: 'Pajak', pembulatan: 'Pembulatan',
     total: 'TOTAL', diskon: 'Diskon', tunai: 'TUNAI', kartu: 'KARTU', qris: 'QRIS', ewallet: 'E-WALLET', approval: 'approval',
-    bayar: 'Bayar', thanks: 'Terima kasih' },
+    bayar: 'Bayar', thanks: 'Terima kasih', diterima: 'Diterima', kembali: 'Kembali' },
   ko: { kasir: '직원', subtotal: '소계', service: '서비스', pajak: '세금', pembulatan: '반올림',
     total: '합계', diskon: '할인', tunai: '현금', kartu: '카드', qris: 'QRIS', ewallet: '전자지갑', approval: '승인',
-    bayar: '결제', thanks: '감사합니다' },
+    bayar: '결제', thanks: '감사합니다', diterima: '받은 돈', kembali: '거스름돈' },
   en: { kasir: 'Cashier', subtotal: 'Subtotal', service: 'Service', pajak: 'Tax', pembulatan: 'Rounding',
     total: 'TOTAL', diskon: 'Discount', tunai: 'CASH', kartu: 'CARD', qris: 'QRIS', ewallet: 'E-WALLET', approval: 'approval',
-    bayar: 'Paid', thanks: 'Thank you' }
+    bayar: 'Paid', thanks: 'Thank you', diterima: 'Received', kembali: 'Change' }
 };
 function receiptText(lines) { return lines.join('\n'); }

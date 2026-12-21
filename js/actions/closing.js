@@ -4,7 +4,7 @@
 /* ---------- 마감 ---------- */
 function closingFinalize() {
   requirePerm('closing.today', function (who) {
-    askConfirm(t('cl.confirmTitle'), t('cl.confirmMsg', { d: S.closing.data.range.from }), t('common.yes'), function () {
+    askConfirm(t('cl.confirmTitle'), t(can(who, 'backup') ? 'cl.confirmMsg' : 'cl.confirmMsgOnly', { d: S.closing.data.range.from }), t('common.yes'), function () {
       var d = S.closing.data;
       var row = {
         id: d.range.from + '_' + d.range.to,

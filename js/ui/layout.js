@@ -143,7 +143,8 @@ function renderFooter() {
     h += '<button class="btn lg" data-act="closingCsv">' + esc(t('cl.csv')) + '</button>';
     h += '<button class="btn lg" data-act="closingPrint">' + esc(t('cl.print')) + '</button>';
     h += '<div class="sp"></div>';
-    h += '<button class="btn main" data-act="closingFinalize">' + esc(t('cl.finalize')) + '</button>';
+    /* 백업은 사장만: 점장이 마감하면 마감만 한다 */
+    h += '<button class="btn main" data-act="closingFinalize">' + esc(t(can(actor(), 'backup') ? 'cl.finalize' : 'cl.finalizeOnly')) + '</button>';
   } else if (S.screen === 'menu') {
     h += '<div class="grow small muted" id="mnCount">' + esc(t('mn.count', { n: menuFiltered().length })) + '</div>';
     h += '<button class="btn lg" data-act="catManage">' + esc(t('mn.cats')) + '</button>';

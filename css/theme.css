@@ -250,3 +250,20 @@ table.recon td.ok{color:var(--ok);} table.recon td.bad{color:var(--danger);} tab
   .catrow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 72px 60px;}
   .catrow > span:last-child{display:none;}
 }
+/* 휴대폰: 카테고리 탭은 가로로 밀어 보기, 메뉴 줄은 두 줄(이름 / 가격 · 버튼) */
+@media (max-width:600px){
+  .mnbar{padding:8px 8px 0;gap:8px;}
+  .mnbar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;}
+  .mnbar .tabs .tb{flex:none;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap;}
+  .mnsearch{height:44px;}
+  .mlist{padding:8px;}
+  .mrow{flex-wrap:wrap;gap:6px 8px;}
+  .mrow .nm{flex:1 1 calc(100% - 48px);font-size:16px;}   /* 이름이 첫 줄을 다 쓰고, 가격 · 버튼은 둘째 줄 오른쪽 */
+  .mrow .cost{flex-basis:100%;order:2;}
+  .mrow .p{min-width:0;margin-left:auto;order:3;}
+  .mrow .pill,.mrow > .btn{order:4;}
+  .catrow{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);padding-bottom:8px;border-bottom:1px solid var(--line);}
+  .catrow > .mvbtns{grid-row:span 2;}
+  .catrow .sw.memo::before{content:attr(data-label) ' ';}
+  .cathd{display:none;}
+}
