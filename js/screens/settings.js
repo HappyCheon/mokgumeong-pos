@@ -122,8 +122,8 @@ function renderCloudSettings(st) {
       '<button class="btn sm" data-act="cloudSignOut">' + esc(t('cd.signOut')) + '</button></div>';
   } else {
     h += '<div class="setrow"><label>' + esc(t('cd.account')) + '<div class="hint">' + esc(t('cd.accountHint')) + '</div></label>' +
-      '<input class="inp" style="width:220px" id="se_cloud_email" type="email" placeholder="email" autocomplete="off" value="' + esc(c.email || '') + '">' +
-      '<input class="inp" style="width:180px" id="se_cloud_pass" type="password" placeholder="password" autocomplete="new-password">' +
+      '<input class="inp" style="width:220px" id="se_cloud_email" type="email" placeholder="' + esc(t('cd.email')) + '" autocomplete="off" value="' + esc(c.email || '') + '">' +
+      '<input class="inp" style="width:180px" id="se_cloud_pass" type="password" placeholder="' + esc(t('cd.pass')) + '" autocomplete="new-password">' +
       '<button class="btn sm" data-act="cloudSignIn"' + (cloudConfigured(c) ? '' : ' disabled') + '>' + esc(t('cd.signIn')) + '</button></div>';
   }
   h += '<div class="setrow"><label>' + esc(t('cd.auto')) + '<div class="hint">' + esc(t('cd.autoHint')) + '</div></label>' +

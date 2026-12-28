@@ -68,6 +68,17 @@ function cloudEnsureSession(cfg) {
 }
 function cloudSignOut() { cloudSaveSession(null); }
 
+/* 서버 오류를 화면 언어로 (모르는 오류는 원문 그대로) */
+function cloudErrText(e) {
+  var m = e && e.message ? e.message : String(e);
+  if (m === 'signin') { return t('cd.state.signin'); }
+  if (m === 'Failed to fetch') { return t('cd.state.offline'); }
+  if (/invalid login credentials/i.test(m)) { return t('cd.badLogin'); }
+  if (/email not confirmed/i.test(m)) { return t('cd.notConfirmed'); }
+  if ((e && e.status === 429) || /rate limit/i.test(m)) { return t('cd.tooMany'); }
+  return m;
+}
+
 /* 내 역할 · 매장 (members 테이블) */
 function cloudMyMemberships(cfg) {
   return cloudEnsureSession(cfg).then(function (s) {

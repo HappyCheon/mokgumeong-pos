@@ -44,6 +44,7 @@ function collectSettings() {
     v = val('se_cloud_anon'); if (v !== null) { st.cloud.anon_key = String(v).trim(); }
     v = val('se_cloud_store'); if (v !== null) { st.cloud.store_id = String(v).trim(); }
     v = val('se_cloud_device'); if (v !== null) { st.cloud.device_name = String(v).trim(); }
+    v = val('se_cloud_email'); if (v !== null) { st.cloud.email = String(v).trim(); }
   }
   var terms = st.terminals || [];
   for (var ti = 0; ti < terms.length; ti++) {
@@ -63,7 +64,10 @@ function settingsSave() {
   LANG = st.ui_language || 'ko';
   syncDocLang();
   S.savedMsg = t('order.saved') + ' ✓';
-  dbPut('settings', st).then(function () {
+  /* 기기 계정 비밀번호를 넣어 둔 채 "설정 저장"을 누르면 로그인까지 한다 (입력이 그냥 지워지지 않게) */
+  var pw = document.getElementById('se_cloud_pass');
+  if (pw && pw.value && st.cloud && st.cloud.email) { return cloudSignInAction(); }
+  return dbPut('settings', st).then(function () {
     showToast(t('se.saved'));
   });
 }
@@ -131,7 +135,7 @@ function cloudSaveCfg() {
   return dbPut('settings', st).then(function () { return st.cloud; });
 }
 function cloudSignInAction() {
-  var email = (document.getElementById('se_cloud_email') || {}).value || '';
+  var email = String((document.getElementById('se_cloud_email') || {}).value || '').trim();
   var pass = (document.getElementById('se_cloud_pass') || {}).value || '';
   if (!email || !pass) { showToast(t('cd.needAccount')); return; }
   return cloudSaveCfg().then(function (cfg) {
@@ -172,12 +176,6 @@ function cloudToggleAction() {
     render();
     if (st.cloud.enabled) { return syncNow(false).then(syncRefreshView); }
   });
-}
-function cloudErrText(e) {
-  var m = e && e.message ? e.message : String(e);
-  if (m === 'signin') { return t('cd.state.signin'); }
-  if (m === 'Failed to fetch') { return t('cd.state.offline'); }
-  return m;
 }
 
 /* ---------- 테이블 QR (8단계) ---------- */

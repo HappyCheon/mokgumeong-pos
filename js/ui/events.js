@@ -165,6 +165,8 @@ document.addEventListener('keydown', function (e) {
     if (S.sheet.type === 'kitchen' && (e.key === 'Enter' || e.key === 'F8')) { e.preventDefault(); doAction('kitchenSend', {}); return; }
     return;
   }
+  /* 클라우드 기기 계정: 비밀번호 칸에서 Enter = 로그인 */
+  if (e.key === 'Enter' && e.target && e.target.id === 'se_cloud_pass') { e.preventDefault(); doAction('cloudSignIn', {}); return; }
   /* 5) 화면 단축키 */
   var scr = S.screen;
   switch (e.key) {

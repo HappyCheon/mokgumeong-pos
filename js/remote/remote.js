@@ -21,7 +21,14 @@ var RV = {
 var RV_TABS_BY_ROLE = { owner: ['sales', 'purchase', 'closings', 'anomaly', 'tax'], remote: ['sales', 'purchase', 'closings', 'tax'], tax: ['tax'] };
 RV.tab = 'sales';
 
-function rvCfg() { try { return JSON.parse(localStorage.getItem(RV_CFG_KEY) || '{}'); } catch (e) { return {}; } }
+/* 로그인은 매장 POS 와 따로 둔다: 같은 브라우저에서 원격 열람에 로그인 · 로그아웃해도 POS 기기 로그인이 바뀌지 않게 */
+CLOUD_SESSION_KEY = 'mgpos_remote_session';
+function rvCfg() {
+  var c = {}, d = window.GUEST_CLOUD || {};
+  try { c = JSON.parse(localStorage.getItem(RV_CFG_KEY) || '{}') || {}; } catch (e) { c = {}; }
+  if (!c.url && !c.anon_key) { c.url = d.url || ''; c.anon_key = d.anon_key || ''; }   /* 설치 파일의 주소가 기본값 */
+  return c;
+}
 function rvSaveCfg(c) { try { localStorage.setItem(RV_CFG_KEY, JSON.stringify(c)); } catch (e) { /* */ } }
 
 /* ---------- 기간 ---------- */
@@ -170,12 +177,14 @@ function rvLogin() {
   var h = '<div class="rvlogin">';
   h += '<div class="card pad"><h3>' + esc(t('rv.cloudLogin')) + '</h3>';
   h += '<div class="small muted" style="margin-bottom:10px">' + esc(t('rv.cloudHint')) + '</div>';
-  h += '<label class="fl"><span>Supabase URL</span><input class="inp" id="rv_url" value="' + esc(c.url || '') + '" placeholder="https://….supabase.co"></label>';
-  h += '<label class="fl"><span>anon key</span><input class="inp" id="rv_anon" value="' + esc(c.anon_key || '') + '"></label>';
-  h += '<label class="fl"><span>email</span><input class="inp" id="rv_email" type="email" value="' + esc(c.email || '') + '"></label>';
-  h += '<label class="fl"><span>password</span><input class="inp" id="rv_pass" type="password" autocomplete="current-password"></label>';
+  h += '<label class="fl"><span>' + esc(t('cd.email')) + '</span><input class="inp" id="rv_email" type="email" value="' + esc(c.email || '') + '"></label>';
+  h += '<label class="fl"><span>' + esc(t('cd.pass')) + '</span><input class="inp" id="rv_pass" type="password" autocomplete="current-password"></label>';
   h += '<button class="btn main" style="width:100%;margin-top:8px" data-rv="cloud">' + esc(t('rv.signIn')) + '</button>';
   if (RV.err) { h += '<div class="banner warn">' + esc(RV.err) + '</div>'; }
+  /* 연결 주소는 이미 채워져 있으므로 접어 둔다 (비어 있을 때만 펼침) */
+  h += '<details style="margin-top:12px"' + (cloudConfigured(c) ? '' : ' open') + '><summary class="small muted">' + esc(t('rv.connInfo')) + '</summary>' +
+    '<label class="fl"><span>Supabase URL</span><input class="inp" id="rv_url" value="' + esc(c.url || '') + '" placeholder="https://….supabase.co"></label>' +
+    '<label class="fl"><span>anon key</span><input class="inp" id="rv_anon" value="' + esc(c.anon_key || '') + '"></label></details>';
   h += '</div>';
   h += '<div class="card pad"><h3>' + esc(t('rv.demoTitle')) + '</h3>';
   h += '<div class="small muted" style="margin-bottom:10px">' + esc(t('rv.demoHint')) + '</div>';
@@ -267,10 +276,10 @@ function rvTax() {
   if (!d) { return '<div class="empty">…</div>'; }
   var h = '<div class="kpi">' +
     '<div class="c"><div class="l">' + esc(t('bk.receipts')) + '</div><div class="v">' + d.sum.n + '</div></div>' +
-    '<div class="c"><div class="l">DPP</div><div class="v">' + fmtNum(d.sum.dpp) + '</div></div>' +
-    '<div class="c"><div class="l">PBJT</div><div class="v">' + fmtNum(d.sum.tax) + '</div></div>' +
+    '<div class="c"><div class="l">' + esc(t('rv.dpp')) + '</div><div class="v">' + fmtNum(d.sum.dpp) + '</div></div>' +
+    '<div class="c"><div class="l">' + esc(t('rv.pbjt')) + '</div><div class="v">' + fmtNum(d.sum.tax) + '</div></div>' +
     '<div class="c"><div class="l">' + esc(t('common.total')) + '</div><div class="v">' + fmtNum(d.sum.total) + '</div></div></div>';
-  h += '<div class="card pad"><table class="recon"><thead><tr><th>' + esc(t('pu.date')) + '</th><th>No</th><th>DPP</th><th>PBJT</th><th>' + esc(t('common.total')) + '</th><th></th></tr></thead><tbody>';
+  h += '<div class="card pad"><table class="recon"><thead><tr><th>' + esc(t('pu.date')) + '</th><th>' + esc(t('rv.recNo')) + '</th><th>' + esc(t('rv.dpp')) + '</th><th>' + esc(t('rv.pbjt')) + '</th><th>' + esc(t('common.total')) + '</th><th></th></tr></thead><tbody>';
   for (var i = 0; i < d.rows.length; i++) {
     var r = d.rows[i];
     h += '<tr' + (r.status === 'BATAL' ? ' class="void"' : '') + '><td>' + esc(ymdDash(r.date)) + ' ' + esc(r.time) + '</td><td>' + esc(r.no) + '</td>' +
@@ -298,6 +307,7 @@ function rvStartCloud() {
   var v = function (id) { return (document.getElementById(id) || {}).value || ''; };
   var cfg = { url: v('rv_url').trim(), anon_key: v('rv_anon').trim(), email: v('rv_email').trim() };
   rvSaveCfg(cfg);
+  if (!cfg.email || !v('rv_pass')) { RV.err = t('cd.needAccount'); rvRender(); return; }
   if (!cloudConfigured(cfg)) { RV.err = t('cd.needUrl'); rvRender(); return; }
   RV.err = '';
   cloudSignIn(cfg, cfg.email, v('rv_pass')).then(function () { return cloudMyMemberships(cfg); }).then(function (list) {
@@ -310,7 +320,7 @@ function rvStartCloud() {
     RV.source = 'cloud'; RV.role = pick.role; RV.storeId = pick.store_id; RV.storeName = (pick.stores && pick.stores.name) || '';
     RV.tab = RV_TABS_BY_ROLE[pick.role][0];
     return rvLoad();
-  }).catch(function (e) { RV.err = e && e.message ? e.message : String(e); rvRender(); });
+  }).catch(function (e) { RV.err = cloudErrText(e); rvRender(); });
 }
 function rvTaxCsv() {
   var d = RV.tax; if (!d) { return; }
@@ -330,6 +340,9 @@ document.addEventListener('click', function (e) {
   if (a === 'tab') { RV.tab = k; rvRender(); return; }
   if (a === 'period') { RV.period = k; rvLoad(); return; }
   if (a === 'taxcsv') { rvTaxCsv(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target && (e.target.id === 'rv_pass' || e.target.id === 'rv_email')) { e.preventDefault(); rvStartCloud(); }
 });
 function ymdDash(s) { s = String(s || ''); return s.length === 8 ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6) : s; }
 rvRender();

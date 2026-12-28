@@ -2,7 +2,7 @@
 
    - 매장 POS 는 언제나 이 기기 IndexedDB 에 먼저 저장한다. 인터넷이 끊겨도 주문 · 결제는 그대로 된다.
    - 저장할 때마다 sync_outbox 에 "무엇이 바뀌었는지(저장공간:아이디)"만 적어 둔다 (같은 줄은 한 건으로 합쳐짐).
-   - 연결되어 있으면 1분마다, 그리고 인터넷이 다시 붙을 때 대기열을 올리고 비운다.
+   - 연결되어 있으면 바뀐 뒤 3초 · 1분마다, 그리고 인터넷이 다시 붙을 때 대기열을 올리고 비운다.
    - 클라우드로 보내지 않는 것: 직원 PIN 해시 · PIN 잠금 상태 (매장 기기에만), 매입 영수증 사진 원본
      (사진은 다음 단계에서 Supabase Storage 로 따로 올린다. 지금은 has_photo 표시만).
    - 연결 설정은 settings.cloud, 로그인 토큰은 localStorage (data/cloud.js). */
@@ -19,13 +19,33 @@ function syncTrack(table, op, key) {
   var row = { id: table + ':' + key, table: table, key: key, op: op, at: Date.now() };
   withStore('sync_outbox', 'readwrite', function (s) { return s.put(row); }).then(function () {
     S.sync.pending = -1;   /* 개수는 다음에 다시 센다 */
+    syncSoon();
   }, function () { /* 옛 DB(대기열 없음)일 때는 건너뜀 */ });
+}
+
+/* 바뀐 뒤 3초 안에 올린다: 직원이 방금 연 테이블에서 손님 QR 주문이 바로 되도록.
+   실패하거나 인터넷이 끊겨 있으면 대기열에 남고 1분 타이머가 다시 올린다 */
+var SYNC_SOON_MS = 3000;
+var _syncSoonTimer = null;
+function syncSoon() {
+  if (_syncSoonTimer || !cloudCfg().enabled || !cloudSession()) { return; }
+  _syncSoonTimer = setTimeout(function () {
+    _syncSoonTimer = null;
+    if (_syncBusy) { syncSoon(); return; }
+    syncNow(false).then(syncRefreshView);
+  }, SYNC_SOON_MS);
 }
 
 function cloudCfg() { return (S.settings && S.settings.cloud) || {}; }
 function ensureCloudSettings(st) {
-  if (st && !st.cloud) { st.cloud = { enabled: false, url: '', anon_key: '', store_id: '', device_name: st.device_id || 'pos-1' }; return true; }
-  return false;
+  if (!st) { return false; }
+  var ch = false, d = window.GUEST_CLOUD || {};
+  if (!st.cloud) { st.cloud = { enabled: false, url: '', anon_key: '', store_id: '', device_name: st.device_id || 'pos-1' }; ch = true; }
+  /* 연결 주소가 비어 있으면 설치 파일(js/qr/guest-config.js)의 값으로 채운다. 로그인과 자동 올리기는 사람이 켠다 */
+  if (!st.cloud.url && !st.cloud.anon_key && !st.cloud.store_id && d.url) {
+    st.cloud.url = d.url; st.cloud.anon_key = d.anon_key; st.cloud.store_id = d.store_id; ch = true;
+  }
+  return ch;
 }
 
 /* 클라우드에 올릴 모양: 민감한 칸은 빼고, 날짜 칸은 꺼내 둔다 (서버에서 기간으로 자르고 세무 뷰를 만들 때 씀) */
