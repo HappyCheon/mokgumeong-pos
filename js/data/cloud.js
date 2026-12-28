@@ -58,13 +58,21 @@ function cloudKeepSession(r) {
   cloudSaveSession(s);
   return s;
 }
-/* 토큰이 5분 안에 끝나면 새로 받는다 */
+/* 토큰이 5분 안에 끝나면 새로 받는다. 여러 요청이 겹쳐도 갱신은 한 번만.
+   인터넷 끊김 · 서버 장애로 갱신에 실패한 것은 로그아웃이 아니다: 서버가 토큰을 거절했을 때만 로그인을 지운다 */
+var _cloudRefreshing = null;
 function cloudEnsureSession(cfg) {
   var s = cloudSession();
   if (!s) { return Promise.reject(new Error('signin')); }
   if (s.expires_at - Date.now() > 300000) { return Promise.resolve(s); }
-  return cloudFetch(cfg, '/auth/v1/token?grant_type=refresh_token', { method: 'POST', noAuth: true, body: { refresh_token: s.refresh_token } })
-    .then(cloudKeepSession, function (e) { cloudSaveSession(null); throw e; });
+  if (_cloudRefreshing) { return _cloudRefreshing; }
+  _cloudRefreshing = cloudFetch(cfg, '/auth/v1/token?grant_type=refresh_token', { method: 'POST', noAuth: true, body: { refresh_token: s.refresh_token } })
+    .then(cloudKeepSession).then(function (r) { _cloudRefreshing = null; return r; }, function (e) {
+      _cloudRefreshing = null;
+      if (e && (e.status === 400 || e.status === 401 || e.status === 403)) { cloudSaveSession(null); throw new Error('signin'); }
+      throw e;
+    });
+  return _cloudRefreshing;
 }
 function cloudSignOut() { cloudSaveSession(null); }
 
@@ -72,7 +80,7 @@ function cloudSignOut() { cloudSaveSession(null); }
 function cloudErrText(e) {
   var m = e && e.message ? e.message : String(e);
   if (m === 'signin') { return t('cd.state.signin'); }
-  if (m === 'Failed to fetch') { return t('cd.state.offline'); }
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) { return t('cd.state.offline'); }
   if (/invalid login credentials/i.test(m)) { return t('cd.badLogin'); }
   if (/email not confirmed/i.test(m)) { return t('cd.notConfirmed'); }
   if ((e && e.status === 429) || /rate limit/i.test(m)) { return t('cd.tooMany'); }
@@ -96,24 +104,38 @@ function cloudUpsertRows(cfg, rows) {
   });
 }
 
+/* 서버는 한 번에 주는 줄 수에 상한이 있다(Supabase 기본 1000줄). 빈 답이 올 때까지 이어서 읽어야 매출이 빠지지 않는다 */
+var CLOUD_PAGE = 1000;
 /* 원격 열람: 저장공간 하나를 기간으로 읽기 (RLS 가 역할에 맞게 잘라 준다) */
 function cloudReadTable(cfg, storeId, tbl, from, to) {
-  var q = '/rest/v1/pos_rows?select=data&deleted=eq.false&store_id=eq.' + encodeURIComponent(storeId) + '&tbl=eq.' + encodeURIComponent(tbl);
+  var q = '/rest/v1/pos_rows?select=id,data&deleted=eq.false&store_id=eq.' + encodeURIComponent(storeId) + '&tbl=eq.' + encodeURIComponent(tbl);
   if (from) { q += '&or=(business_date.is.null,and(business_date.gte.' + from + ',business_date.lte.' + to + '))'; }
-  return cloudEnsureSession(cfg).then(function () {
-    return cloudFetch(cfg, q + '&limit=20000');
-  }).then(function (rows) {
-    var out = [];
-    for (var i = 0; i < (rows || []).length; i++) { out.push(rows[i].data); }
-    return out;
-  });
+  var out = [];
+  function next(after) {
+    return cloudEnsureSession(cfg).then(function () {
+      return cloudFetch(cfg, q + (after === null ? '' : '&id=gt.' + encodeURIComponent(after)) + '&order=id.asc&limit=' + CLOUD_PAGE);
+    }).then(function (rows) {
+      if (!rows || !rows.length) { return out; }
+      for (var i = 0; i < rows.length; i++) { out.push(rows[i].data); }
+      return next(rows[rows.length - 1].id);
+    });
+  }
+  return next(null);
 }
 /* 세무 역할: 매출 · 세금만 있는 뷰 */
 function cloudReadTaxSales(cfg, storeId, from, to) {
-  return cloudEnsureSession(cfg).then(function () {
-    return cloudFetch(cfg, '/rest/v1/tax_sales?select=*&store_id=eq.' + encodeURIComponent(storeId) +
-      '&business_date=gte.' + from + '&business_date=lte.' + to + '&order=order_no.asc&limit=20000');
-  });
+  var out = [];
+  function next() {
+    return cloudEnsureSession(cfg).then(function () {
+      return cloudFetch(cfg, '/rest/v1/tax_sales?select=*&store_id=eq.' + encodeURIComponent(storeId) +
+        '&business_date=gte.' + from + '&business_date=lte.' + to + '&order=order_no.asc,closed_at.asc&limit=' + CLOUD_PAGE + '&offset=' + out.length);
+    }).then(function (rows) {
+      if (!rows || !rows.length) { return out; }
+      out = out.concat(rows);
+      return next();
+    });
+  }
+  return next();
 }
 
 /* ---------- 테이블 QR 주문 (8단계) ---------- */

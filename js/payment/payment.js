@@ -64,8 +64,16 @@ function afterPayment() {
   });
 }
 
+/* 결제 버튼이 연달아 눌려도(더블 클릭 · 화면 튐) 한 번만 기록한다 */
+var _paying = false;
+function payOnce(fn) {
+  if (_paying) { return Promise.resolve(false); }
+  _paying = true;
+  return fn().then(function (r) { _paying = false; return r; }, function (e) { _paying = false; throw e; });
+}
 /* 카드 · QRIS: 고른 은행 단말에서 결제한 뒤 승인번호(참조번호)를 기록한다 */
-function completeTerminalPayment() {
+function completeTerminalPayment() { return payOnce(completeTerminalPaymentNow); }
+function completeTerminalPaymentNow() {
   var charge = curCharge();
   var method = S.pay.method;
   var tm = terminalById(S.pay.terminal);
@@ -89,7 +97,8 @@ function completeTerminalPayment() {
   });
 }
 
-function completeCashPayment() {
+function completeCashPayment() { return payOnce(completeCashPaymentNow); }
+function completeCashPaymentNow() {
   var charge = curCharge();
   var recv = num(S.sheet ? S.sheet.recv : 0);
   return ensureIntent('approved').then(function (intent) {

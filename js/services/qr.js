@@ -40,7 +40,10 @@ function qrPullCloud() {
     for (var i = 0; i < (rows || []).length; i++) {
       (function (r) {
         jobs.push(dbGet('qr_requests', r.id).then(function (ex) {
-          if (ex) { return; }
+          if (ex) {   /* 여기서는 이미 처리했는데 그때 인터넷이 끊겨 서버에 못 알린 것: 다시 알린다 */
+            if (ex.status !== 'pending') { return cloudQrMark(cloudCfg(), ex.id, ex.status, ex.reason || '', ex.order_id || null).catch(function () {}); }
+            return;
+          }
           var c = qrCleanRequest({ id: r.id, kind: r.kind, table_no: r.table_no, items: r.items, note: r.note, lang: r.lang,
             created_at: Date.parse(r.created_at) || Date.now(), est_total: r.est_total, origin: 'cloud' });
           return dbPut('qr_requests', c);
@@ -146,7 +149,13 @@ function qrMark(req, status, extra) {
 }
 
 /* 받기: 테이블 주문(없으면 새로)에 "전송 전" 줄로 담고 그 주문 화면을 연다 */
+var _qrAccepting = {};   /* 버튼을 빠르게 두 번 눌러도 한 번만 담는다 */
 function qrAccept(id) {
+  if (_qrAccepting[id]) { return Promise.resolve(); }
+  _qrAccepting[id] = true;
+  return qrAcceptOnce(id).then(function (r) { delete _qrAccepting[id]; return r; }, function (e) { delete _qrAccepting[id]; throw e; });
+}
+function qrAcceptOnce(id) {
   var req, res;
   return dbGet('qr_requests', id).then(function (r) {
     req = r;

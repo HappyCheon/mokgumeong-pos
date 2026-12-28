@@ -49,17 +49,51 @@ function ensureCloudSettings(st) {
 }
 
 /* 클라우드에 올릴 모양: 민감한 칸은 빼고, 날짜 칸은 꺼내 둔다 (서버에서 기간으로 자르고 세무 뷰를 만들 때 씀) */
-function syncRowOf(table, key, rec, cfg) {
+function syncRowOf(table, key, rec, cfg, bizDate) {
   var data = null, bd = null;
   if (rec) {
     data = {};
     var strip = SYNC_STRIP[table] || [];
     for (var k in rec) { if (rec.hasOwnProperty(k) && strip.indexOf(k) < 0) { data[k] = rec[k]; } }
     if (table === 'purchases') { data.has_photo = !!rec.photo; }
-    bd = rec.business_date || null;
+    bd = rec.business_date || bizDate || null;
   }
   return { store_id: cfg.store_id, tbl: table, id: String(key), data: data || {}, business_date: bd,
     deleted: !rec, device: cfg.device_name || '', updated_at: new Date().toISOString() };
+}
+
+/* 결제 · 메뉴 줄 · 감사 기록에는 영업일 칸이 없다. 서버에서 기간으로 잘라 읽을 수 있게 주문의 영업일을 붙인다 */
+function syncBizDate(table, rec) {
+  if (!rec) { return Promise.resolve(null); }
+  if (table === 'audit_log' && rec.at) { return Promise.resolve(businessDateOf(rec.at, S.settings.business_day_cutoff)); }
+  if ((table === 'payments' || table === 'order_items') && rec.order_id) {
+    return dbGet('orders', rec.order_id).then(function (o) { return o ? o.business_date : null; });
+  }
+  return Promise.resolve(null);
+}
+
+/* 이 기기가 이 매장 클라우드에 처음 올리기 전에 한 번:
+   - 테이블 QR 토큰을 서버 것으로 맞춘다 (기기를 바꾸거나 브라우저 저장이 지워져도 붙여 둔 QR 이 계속 되게)
+   - 오늘 주문 번호를 서버의 마지막 번호 다음부터 잇는다 (영수증 번호가 겹치지 않게) */
+function cloudLinkDevice(cfg) {
+  if (cfg.linked_store === cfg.store_id) { return Promise.resolve(); }
+  var bd = businessDateOf(Date.now(), S.settings.business_day_cutoff);
+  var q = '/rest/v1/pos_rows?deleted=eq.false&store_id=eq.' + encodeURIComponent(cfg.store_id);
+  return cloudEnsureSession(cfg).then(function () {
+    return Promise.all([
+      cloudFetch(cfg, q + '&tbl=eq.settings&id=eq.app&select=data'),
+      cloudFetch(cfg, q + '&tbl=eq.orders&business_date=eq.' + bd + '&select=order_no:data->>order_no&order=data->>order_no.desc&limit=1')
+    ]);
+  }).then(function (r) {
+    var sv = r[0] && r[0][0] && r[0][0].data && r[0][0].data.qr, st = S.settings, n;
+    ensureQrSettings(st);
+    if (sv && sv.tokens) { for (n in sv.tokens) { if (sv.tokens.hasOwnProperty(n) && sv.tokens[n]) { st.qr.tokens[n] = sv.tokens[n]; } } }
+    st.cloud.linked_store = cfg.store_id;
+    var seq = r[1] && r[1][0] ? num(String(r[1][0].order_no || '').split('-').pop()) : 0, key = 'order_seq:' + bd;
+    return dbGet('counters', key).then(function (c) {
+      if (seq > (c ? num(c.value) : 0)) { return dbPut('counters', { key: key, value: seq }); }
+    }).then(function () { return dbPut('settings', st); });
+  });
 }
 
 function syncPendingCount() {
@@ -74,14 +108,15 @@ function syncNow(full) {
   if (navigator.onLine === false) { S.sync.state = 'offline'; return Promise.resolve(false); }
   _syncBusy = true; S.sync.state = 'busy';
   var items;
-  var collect = full ? syncCollectAll() : dbAll('sync_outbox');
-  return collect.then(function (l) {
+  return cloudLinkDevice(cfg).then(function () { return full ? syncCollectAll() : dbAll('sync_outbox'); }).then(function (l) {
     items = l;
     var jobs = [];
     for (var i = 0; i < items.length; i++) {
       (function (it) {
         jobs.push(it.op === 'del' ? Promise.resolve(syncRowOf(it.table, it.key, null, cfg))
-          : dbGet(it.table, it.key).then(function (rec) { return syncRowOf(it.table, it.key, rec, cfg); }));
+          : dbGet(it.table, it.key).then(function (rec) {
+            return syncBizDate(it.table, rec).then(function (bd) { return syncRowOf(it.table, it.key, rec, cfg, bd); });
+          }));
       })(items[i]);
     }
     return Promise.all(jobs);
@@ -108,8 +143,9 @@ function syncNow(full) {
     return syncPendingCount();
   }).then(function () { _syncBusy = false; return true; }, function (e) {
     _syncBusy = false;
-    S.sync.state = (e && e.message === 'signin') ? 'signin' : 'error';
-    S.sync.error = (e && e.message === 'signin') ? '' : (e && e.message ? e.message : String(e));
+    var netDown = e && !e.status && /Failed to fetch|NetworkError|Load failed/i.test(e.message || '');
+    S.sync.state = (e && e.message === 'signin') ? 'signin' : (netDown ? 'offline' : 'error');
+    S.sync.error = S.sync.state === 'error' ? cloudErrText(e) : '';
     syncPendingCount();
     return false;
   });

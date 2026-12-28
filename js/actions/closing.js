@@ -24,7 +24,7 @@ function closingFinalize() {
         card_difference: reconTotals(d).diff,
         order_count: num(d.order_count), guest_count: num(d.guest_count),
         void_count: num(d.void_count), void_amount: num(d.void_amount),
-        closed_at: Date.now(), closed_by: who ? who.id : '',
+        closed_at: Date.now(), closed_by: who ? who.id : '', closed_by_name: who ? who.name : '',
         note: '', backup_file: ''
       };
       dbPut('daily_closings', row).then(function () {

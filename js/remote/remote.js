@@ -23,6 +23,15 @@ RV.tab = 'sales';
 
 /* 로그인은 매장 POS 와 따로 둔다: 같은 브라우저에서 원격 열람에 로그인 · 로그아웃해도 POS 기기 로그인이 바뀌지 않게 */
 CLOUD_SESSION_KEY = 'mgpos_remote_session';
+/* 날짜 · 시각은 보는 곳(한국)이 아니라 매장 시각(수라바야 WIB, UTC+7)으로. 시연은 이 PC 데이터라 PC 시각 그대로 */
+var RV_STORE_TZ_MIN = 420;
+var _bizDateLocal = businessDateOf, _hmLocal = hm;
+function rvStoreTs(ts) {
+  if (RV.source !== 'cloud') { return ts; }
+  return Number(ts) + (RV_STORE_TZ_MIN + new Date(ts).getTimezoneOffset()) * 60000;
+}
+businessDateOf = function (ts, cutoff) { return _bizDateLocal(rvStoreTs(ts), cutoff); };
+hm = function (ts) { return _hmLocal(rvStoreTs(ts)); };
 function rvCfg() {
   var c = {}, d = window.GUEST_CLOUD || {};
   try { c = JSON.parse(localStorage.getItem(RV_CFG_KEY) || '{}') || {}; } catch (e) { c = {}; }
@@ -63,12 +72,12 @@ function rvLoad() {
     RV.data = rvAggregate(d, r);
     return rvLoadTax(r);
   }).then(function () { RV.loading = false; rvRender(); }, function (e) {
-    RV.loading = false; RV.err = e && e.message ? e.message : String(e); rvRender();
+    RV.loading = false; RV.err = cloudErrText(e); rvRender();
   });
 }
 function rvRead(tbl, r) {
   if (RV.source === 'cloud') {
-    var withDate = { orders: 1, purchases: 1, daily_closings: 1 };
+    var withDate = { orders: 1, order_items: 1, payments: 1, purchases: 1, daily_closings: 1, audit_log: 1 };
     return cloudReadTable(rvCfg(), RV.storeId, tbl, withDate[tbl] ? r.from : null, r.to);
   }
   return dbAll(tbl);
@@ -253,7 +262,7 @@ function rvBody() {
       h += '<tr><td>' + esc(ymdDash(c.business_date)) + ' ' + esc(hm(c.closed_at)) + '</td><td class="money">' + fmtNum(c.sales_total) + '</td>' +
         '<td class="money ' + rvDiffCls(c.cash_difference) + '">' + rvDiff(c.cash_difference) + '</td>' +
         '<td class="money ' + rvDiffCls(c.card_difference) + '">' + rvDiff(c.card_difference) + '</td>' +
-        '<td>' + esc(c.closed_by || '') + (c.backup_file ? ' · 🔒' : '') + '</td></tr>';
+        '<td>' + esc(c.closed_by_name || c.closed_by || '') + (c.backup_file ? ' · 🔒' : '') + '</td></tr>';
     }
     h += '</tbody></table></div>';
   } else if (RV.tab === 'anomaly') {
@@ -261,7 +270,7 @@ function rvBody() {
     if (!a.anomalies.length) { h += '<div class="small muted">' + esc(t('cl.noAnomaly')) + '</div>'; }
     for (i = 0; i < a.anomalies.length; i++) {
       var lg = a.anomalies[i];
-      h += '<div class="kv"><span>' + esc(ymdDash(ymd(new Date(lg.at)))) + ' ' + esc(hm(lg.at)) + ' · ' + esc(t('rv.act.' + lg.action)) +
+      h += '<div class="kv"><span>' + esc(ymdDash(ymd(new Date(rvStoreTs(lg.at))))) + ' ' + esc(hm(lg.at)) + ' · ' + esc(t('rv.act.' + lg.action)) +
         '</span><span class="small muted">' + esc(lg.staff_name || lg.staff_id || '') + '</span></div>';
     }
     h += '</div>';
